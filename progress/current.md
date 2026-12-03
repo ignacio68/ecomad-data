@@ -4,17 +4,15 @@ Quien trabaja lo actualiza al terminar cada paso. Solo la feature en curso;
 el backlog está en los issues de este repo (`gh issue list`) y la historia
 en `progress/history.md`.
 
-**Feature:** ninguna en curso en este repo. La 1.2 se está cerrando desde
-el repo de la app (privado), donde están sus criterios y su seguimiento;
-las features del pipeline se siguen aquí a partir de la 1.3.
+**Feature:** 1.3 (resto de fuentes de la v1, ignacio68/ecomad-app#71), en
+curso en la rama `feature/1.3-v1_sources`. Criterios acordados con Ignacio
+el 2026-12-03 en `feature_list.json`.
 
 **Última actualización:** 2026-12-03
 
 ## Siguiente paso
 
-La 1.3 (fuentes restantes de la v1): crear su entrada en
-`feature_list.json` con los criterios acordados con Ignacio, su rama
-`feature/1.3-<name>` desde `main` y usar la skill `add-source`.
+Implementación con el subagente `implementer` y la skill `add-source`.
 
 ## Última verificación
 
