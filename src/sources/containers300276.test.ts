@@ -87,17 +87,24 @@ describe('containers300276', () => {
 				name: null,
 				address: 'CALLE FERENC PUSKAS, 219',
 				districtCode: '19',
-				neighborhoodCode: null,
+				neighborhoodCode: '194',
 				source: '300276',
 				attributes: { units: 1 },
 			},
 		})
 	})
 
-	it('leaves an unknown district and an empty address as null', () => {
+	it('leaves an unknown district, its neighborhood and an empty address as null', () => {
 		const [{ place }] = mapRows([row({ Distrito: 'OTRO', Dirección: ' ' })])
 		expect(place.properties.districtCode).toBeNull()
+		expect(place.properties.neighborhoodCode).toBeNull()
 		expect(place.properties.address).toBeNull()
+	})
+
+	it('leaves an unknown neighborhood as null', () => {
+		const [{ place }] = mapRows([row({ Barrio: 'OTRO' })])
+		expect(place.properties.districtCode).toBe('19')
+		expect(place.properties.neighborhoodCode).toBeNull()
 	})
 
 	describe('when the rows of a group have different coordinates', () => {
