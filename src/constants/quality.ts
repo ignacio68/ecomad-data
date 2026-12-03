@@ -9,5 +9,5 @@ export const MAX_CATEGORY_DROP_RATIO = 0.2
 export const DOUBLED_QUOTE = /""/g
 // \s also matches no-break spaces (U+00A0) and the other Unicode spaces.
 export const WHITESPACE_RUN = /\s+/g
-// A space before a comma, with whatever spaces follow it.
-export const SPACE_BEFORE_COMMA = / ,\s*/g
+// A comma with the spaces around it, if any.
+export const COMMA_WITH_SPACES = /\s*,\s*/g

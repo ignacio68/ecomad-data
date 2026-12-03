@@ -35,9 +35,19 @@ describe('cleanText', () => {
 			'MARIA SEVILLA DIAGO, CALLE Nº24 - SUECIA',
 		],
 		[
-			'a comma without a space before (300384)',
+			'a comma without a space after (300384)',
 			'CALLE BARQUILLO,17',
-			'CALLE BARQUILLO,17',
+			'CALLE BARQUILLO, 17',
+		],
+		[
+			'a comma without a space after, before a word (900003)',
+			'MONTES DE BARBANZA,CALLE Nº9',
+			'MONTES DE BARBANZA, CALLE Nº9',
+		],
+		[
+			'a comma already followed by one space (204410)',
+			'AVENIDA QUINTA, 15',
+			'AVENIDA QUINTA, 15',
 		],
 		['a space before a final comma', 'CALLE MAYOR ,', 'CALLE MAYOR,'],
 		[

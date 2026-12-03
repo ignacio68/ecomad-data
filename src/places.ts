@@ -2,7 +2,7 @@ import type { Place } from '../contracts/validators/placeValidators'
 import { RECYCLING_LAYER } from './constants/places'
 import {
 	DOUBLED_QUOTE,
-	SPACE_BEFORE_COMMA,
+	COMMA_WITH_SPACES,
 	WHITESPACE_RUN,
 } from './constants/quality'
 import type { PointPlaceFields } from './types/places'
@@ -13,8 +13,8 @@ export const textOrNull = (text: string) => {
 }
 
 // Name or address as published: quotes escaped twice by the source become
-// one, runs of spaces (also no-break ones) a single space, and a space
-// before a comma moves after it.
+// one, runs of spaces (also no-break ones) a single space, and a comma
+// takes no space before and one after.
 export const cleanText = (text: string | null) =>
 	text === null
 		? null
@@ -22,7 +22,7 @@ export const cleanText = (text: string | null) =>
 				text
 					.replace(DOUBLED_QUOTE, '"')
 					.replace(WHITESPACE_RUN, ' ')
-					.replace(SPACE_BEFORE_COMMA, ', '),
+					.replace(COMMA_WITH_SPACES, ', '),
 			)
 
 export const recyclingPoint = ({
