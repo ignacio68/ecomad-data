@@ -1,3 +1,5 @@
+export const DISTRICT_CODE_LENGTH = 2
+
 // Official district and neighborhood codes of Madrid.
 export const MADRID_DISTRICTS: ReadonlyArray<{
 	code: string
