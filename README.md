@@ -33,8 +33,9 @@ The code is under the MIT licence (`LICENSE`).
 ## Contracts
 
 `contracts/` holds the Zod contracts shared with the app (place and `places`
-row, manifest and remote config, waste guide). They only import `zod`. The
-app keeps a copy pinned to a commit of this repo.
+row, manifest and remote config, waste guide), split into `constants/`,
+`types/` and `validators/`. They only import `zod` and other files of
+`contracts/`. The app copies the whole folder, pinned to a commit of `main`.
 
 ## Development
 
@@ -42,7 +43,7 @@ Requires only Bun (version in `packageManager` of `package.json`); no Node.
 
 ```bash
 bun install --ignore-scripts
-./init.sh            # Biome, tsc and bun test
+./init.sh            # Biome, tsc, bun test, doc paths and feature list
 bun pipeline         # download, build out/<category>.db and print a summary
 ```
 
@@ -58,3 +59,10 @@ Options of `bun pipeline` (`src/cli.ts`):
 It exits with an error if any source fails.
 
 Work goes in `feature/<id>-<name>` branches with a pull request to `main`.
+
+## Documentation
+
+The project documentation is in Spanish: [CLAUDE.md](CLAUDE.md) (stack,
+commands and hard rules), [AGENTS.md](AGENTS.md) (what to read and when, the
+feature cycle) and [docs/](docs/architecture.md) (architecture, conventions,
+security and verification).

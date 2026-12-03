@@ -1,0 +1,60 @@
+{
+	"$schema": "https://json.schemastore.org/claude-code-settings.json",
+	"attribution": {
+		"commit": "",
+		"pr": ""
+	},
+	"permissions": {
+		"allow": [
+			"Bash(bun check)",
+			"Bash(bun check:fix)",
+			"Bash(bun typecheck)",
+			"Bash(bun test)",
+			"Bash(bun test *)",
+			"Bash(bun pipeline)",
+			"Bash(bun pipeline *)",
+			"Bash(./init.sh)",
+			"Bash(git status)",
+			"Bash(git diff *)",
+			"Bash(git log *)",
+			"Bash(git push -u origin feature/*)",
+			"Bash(git push origin feature/*)",
+			"Bash(gh pr create *)",
+			"Bash(gh pr view *)",
+			"Bash(gh pr checks *)"
+		],
+		"deny": [
+			"Read(**/.env*)",
+			"Edit(**/.env*)",
+			"Read(**/.npmrc)",
+			"Edit(**/.npmrc)",
+			"Read(**/*.jks)",
+			"Edit(**/*.jks)",
+			"Read(**/*.keystore)",
+			"Edit(**/*.keystore)",
+			"Read(**/*.p8)",
+			"Edit(**/*.p8)",
+			"Read(**/*.p12)",
+			"Edit(**/*.p12)",
+			"Read(**/*.pem)",
+			"Edit(**/*.pem)",
+			"Read(**/*.key)",
+			"Edit(**/*.key)",
+			"Read(**/credentials*.json)",
+			"Edit(**/credentials*.json)",
+			"Bash(git push * main)",
+			"Bash(git push * main *)",
+			"Bash(git push *:main)",
+			"Bash(git push *:main *)",
+			"Bash(git push *refs/heads/main*)",
+			"Bash(git push *+main*)",
+			"Bash(git push * --all*)",
+			"Bash(git push * --mirror*)",
+			"Bash(git push --all*)",
+			"Bash(git push --mirror*)",
+			"Bash(git diff *--no-index*)",
+			"Bash(git diff *--output*)",
+			"Bash(git log *--output*)"
+		]
+	}
+}
