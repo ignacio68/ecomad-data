@@ -40,7 +40,8 @@ al pipeline.
 | Feature | Qué hay |
 | --- | --- |
 | 1.2 (seguida desde el repo de la app) | Harness, contratos, declaración de fuentes, descarga, parseo, mapeo y validación de la 300276 y una base por categoría en `out/`. Nada se publica |
-| 1.3 en adelante | Resto de fuentes de la v1 (1.3), calidad (1.4), publicación en Pages, manifiesto y cron (1.5). Se siguen en `feature_list.json` y `progress/` de este repo |
+| 1.3 | Las otras nueve fuentes de la v1 (ropa, vidrio con publicidad, aceite, pilas en mupis y en marquesinas y los cuatro tipos de punto limpio) y los horarios estructurados de los puntos limpios. Nada se publica |
+| 1.4 en adelante | Calidad (1.4), publicación en Pages, manifiesto y cron (1.5). Se siguen en `feature_list.json` y `progress/` de este repo |
 
 ## Estructura
 
@@ -58,10 +59,15 @@ src/
 ├── pipeline.ts     # Orquesta las fuentes y el informe
 ├── summary.ts      # Resumen en markdown, con el texto escapado
 ├── madridAreas.ts  # Códigos oficiales de distrito y barrio
+├── places.ts       # Lugar puntual de la capa recycling
+├── grouping.ts     # Agrupar filas, fila que manda e id a partir de la dirección
+├── openingHours.ts # Días y horarios con la sintaxis opening_hours
+├── cleanPoints.ts  # Atributos de los puntos limpios
 ├── sources/        # defineSource, una declaración por fuente y registry.ts
 ├── constants/      # Límites, patrones, URLs y tablas
 └── types/          # Tipos escritos a mano
 fixtures/<fuente>/  # Recortes reales y copias rotas a propósito
+data/<fuente>/      # Copia incluida de una fuente que no se descarga (900003)
 ```
 
 Dónde va cada cosa (constantes, tipos, tests): [conventions.md](conventions.md).
@@ -100,11 +106,11 @@ Todas en [datos.madrid.es](https://datos.madrid.es) (CKAN), licencia CC BY
 | Vidrio con publicidad | `300232-0-contenedores-vidrio-publicidad` | CSV UTF-8 con BOM, `;`, punto decimal | Mensual (30-09-2026) | 190 |
 | Aceite | `300196-0-contenedor-aceitevegetal-usado` | CSV **ISO-8859-1** (la cabecera HTTP dice UTF-8), `;`, coma decimal | Trimestral (06-10-2026) | 122 |
 | Pilas en mupis | `300384-0-mupi-pilas` | CSV UTF-8 con BOM, `;`, punto decimal | Mensual (30-09-2026) | 400 |
-| Pilas en marquesinas | `900003-0-contenedores-pilas-marquesinas` | Solo XLSX, alojado por la EMT | Anual; el fichero es de 29-10-2024 | 1.492 |
+| Pilas en marquesinas | `900003-0-contenedores-pilas-marquesinas` | Solo XLSX, alojado por la EMT; el pipeline lee una copia en CSV (`data/900003/`) | Anual; el fichero es de 29-10-2024 | 1.492 filas, 1.491 paradas |
 | Puntos limpios fijos | `200284-0-puntos-limpios-fijos` | CSV ISO-8859-1, `;` (también JSON) | Diaria (26-11-2026) | 16 |
-| Puntos limpios móviles | `300101-0-puntos-limpios-moviles` | CSV UTF-8 con BOM, `;`; día, turno y horas en columnas | Anual (29-07-2026) | 351 paradas |
+| Puntos limpios móviles | `300101-0-puntos-limpios-moviles` | CSV UTF-8 con BOM, `;`; latitud y longitud con coma o punto según la fila; día, turno y horas en columnas | Anual (29-07-2026) | 351 paradas |
 | Puntos limpios móviles 24 h | `900026-0-puntos-limpios-residuos` | CSV UTF-8 con BOM, `;` | Trimestral (30-07-2026) | 42 |
-| Puntos limpios de proximidad | `300198-0-puntos-proximidad` | CSV UTF-8 con BOM, `;`; punto y coma decimales mezclados; horario en texto libre | Trimestral (13-06-2026) | 95 |
+| Puntos limpios de proximidad | `300198-0-puntos-proximidad` | CSV UTF-8 con BOM, `;` (recurso `300198-1-…-csv`; el `-0` es XLSX); punto decimal en latitud y longitud y coma en UTM; horario en texto libre | Trimestral (13-06-2026) | 95 |
 | Tabla de residuos | `300199-0-tipo-residuo` | CSV UTF-8 con BOM, `;`; una columna por destino y una lista de residuos en texto libre en cada celda | Anual (16-02-2026) | 51 × 19 |
 
 Todos traen latitud y longitud WGS84 además de UTM. Lo que obliga al
@@ -115,7 +121,12 @@ pipeline:
   la fecha).
 - **Codificación declarada por fuente y comprobada**: si un fichero que se
   declara UTF-8 no decodifica limpio, la ejecución falla en lugar de
-  publicar texto roto.
+  publicar texto roto. En windows-1252 todo byte decodifica, así que la
+  comprobación es la contraria: un fichero declarado windows-1252 que
+  decodifica como UTF-8 con caracteres no ASCII falla (300196 y 200284).
+- **Decimales por columna**: coma, punto o, si la columna mezcla los dos
+  entre filas (`300101`), cualquiera de los dos (`either`). Los espacios
+  alrededor del número se ignoran (dos filas de `300198`).
 - **Una fila por unidad**: en `300276`, 16.619 filas repiten tipo y
   coordenadas (hasta 7 contenedores iguales en el mismo sitio). El pipeline
   agrupa por `Código Situado` y tipo en un solo lugar con el número de
@@ -124,10 +135,18 @@ pipeline:
   fuente sale de `Last-Modified` de la descarga o de `last_modified` en
   `resource_show` (API de CKAN); el `metadata_modified` del paquete no es
   fiable.
+- **Ids sin id en la fuente** (ropa, aceite y puntos limpios móviles, 24 h
+  y de proximidad): `<fuente>:<dirección normalizada>:<categoría>`, con la
+  dirección sin tildes, mayúsculas, signos ni espacios de más. Las filas con
+  la misma dirección son un solo lugar, situado por la fila de menor
+  latitud y longitud. En 900026 se usa la dirección ampliada: la corta se
+  repite en dos paradas a 1 km.
 - **Marquesinas**: el dato no cambia desde 2024 y solo existe en XLSX.
-  Decidido: se guarda en el repo del pipeline una copia convertida a CSV y
-  se revisa una vez al año, en lugar de añadir una dependencia de XLSX.
-  Si la EMT vuelve a publicar, se pasa a descarga.
+  Decidido: se guarda en el repo del pipeline una copia convertida a CSV
+  (`data/900003/`, con su origen en el README) y se revisa una vez al año,
+  en lugar de añadir una dependencia de XLSX ni el host de la EMT a
+  `ALLOWED_HOSTS`. La fuente se declara con `defineBundledSource`. Si la
+  EMT o el portal vuelven a publicar, se pasa a descarga.
 - **Las fechas declaradas no se cumplen** (vidrio "mensual" con fichero de
   septiembre): el objetivo 2 mide el retraso de Ecomad respecto al portal,
   no la frescura del portal.
@@ -239,6 +258,21 @@ la primera geometría que no sea un punto. Una geometría tiene como mucho
 una fuente no trae id, el pipeline lo deriva de
 campos estables (dirección y categoría), nunca del número de fila; la
 unicidad de los ids es una regla de calidad.
+
+**Atributos de los puntos limpios** (1.3; los demás lugares de la 1.3
+publican `attributes` vacío):
+
+| Atributo | Valor |
+| --- | --- |
+| `kind` | `fixed` (200284), `mobile` (300101), `mobile_24h` (900026) o `proximity` (300198) |
+| `openingHours` | Horario con la sintaxis `opening_hours` de OpenStreetMap. Fijos: regla fija sobre su texto (`Mo-Sa 08:00-20:00; Su,PH 09:00-14:00; Dec 24,Dec 31 09:00-14:00; Dec 25,Jan 01,Jan 06 off`). Móviles: un día y una franja por parada (`Mo 07:45-09:45`), todas las paradas de una dirección juntas. Móviles 24 h: el día entero (`We 00:00-24:00`). Proximidad: tabla revisada a mano en `src/sources/proximityCleanPoints300198.ts`, del texto exacto con los espacios normalizados a su horario |
+| `scheduleText` | Texto original del horario, recortado, cuando la fuente lo trae (fijos y proximidad) |
+
+Si el texto no está en la tabla o no encaja con la regla, o la parada
+trae un día o una hora que no se entienden, el lugar se publica sin
+`openingHours` (los atributos no admiten nulos: la clave falta) y el resumen
+de la ejecución lo avisa en "Warnings". Qué días son festivos (`PH`) lo
+decide la app.
 
 **Un fichero por categoría** (papel, vidrio, puntos limpios…), no uno por
 capa: que cambien 190 contenedores de vidrio no obliga a descargar y

@@ -23,8 +23,13 @@ cómo aplicarlas. El ejemplo completo es `src/sources/containers300276.ts`.
 3. Si el host no es `datos.madrid.es`, para: añadir un host a
    `ALLOWED_HOSTS` (`src/constants/download.ts`) es una decisión de
    seguridad que se justifica en `progress/impl_<id>.md`. Si solo hay XLSX,
-   no se añade una dependencia: se decide con Ignacio (para las
-   marquesinas se guarda en el repo una copia convertida a CSV).
+   no se añade una dependencia: se decide con Ignacio. Para las
+   marquesinas (900003) se guarda en el repo una copia convertida a CSV en
+   `data/<id>/`, con un README con origen, fecha, sha256 del original y
+   revisión anual, y la fuente se declara con `defineBundledSource`
+   (`bundledPath` en lugar de `resourceId`): el pipeline la lee sin
+   descargarla. La conversión se hace una vez, fuera del repo y con la
+   librería estándar (un XLSX es un zip con XML).
 
 ## 2. Estudiar el fichero real
 
@@ -37,10 +42,14 @@ ruta como argumento. Mira:
   mentir). Se declara `utf-8` o `windows-1252` (lo que decodifica el
   estándar Encoding para la etiqueta `iso-8859-1`; ahí `fatal` no detecta
   un fichero mal declarado, así que compruébalo con caracteres conocidos,
-  como `ñ` o tildes de los distritos).
+  como `ñ` o tildes de los distritos). El parser falla una fuente
+  windows-1252 cuyo contenido decodifica como UTF-8 con caracteres no
+  ASCII.
 - **Separador**, comillas (dobladas, `""`) y campos multilínea.
 - **Decimales por columna**: coma o punto. Si una columna mezcla los dos
-  (pasa en `300198`), `decimalColumns` no basta: dilo en vez de forzarlo.
+  entre filas (pasa en `300101`), se declara `'either'`; las columnas con
+  un solo separador se declaran con el suyo, que sigue siendo estricto. Los
+  espacios alrededor del número se ignoran.
 - **Cabecera exacta**, erratas incluidas (`Coordenda X` en la 300276): el
   esquema crudo usa los nombres tal cual.
 - **Valores de las columnas que se mapean** (tipos, categorías): todos los
@@ -63,8 +72,10 @@ Un fichero por fuente: `src/sources/<nombre><id>.ts` (p. ej.
 - `id`: el número del dataset (`'204410'`); es el prefijo de los ids de
   lugar y `properties.source` (`^[a-z0-9][a-z0-9_-]*$`).
 - `datasetId`, `resourceId`, `format: 'csv'`, `encoding`, `delimiter`.
-- `decimalColumns`: solo las columnas numéricas, con su separador. Un valor
-  que no encaja se queda como texto y la fila no pasa el esquema crudo.
+- `decimalColumns`: las columnas numéricas que se usan (latitud y
+  longitud; las UTM se quedan como texto si no se usan), con su separador o
+  `'either'`. Un valor que no encaja se queda como texto y la fila no pasa
+  el esquema crudo.
 - `rowSchema`: `z.object` con **todas** las columnas de la cabecera (la
   cabecera se compara con sus claves: si falta, sobra o se repite una, la
   fuente falla). `z.number()` en las decimales; `z.enum` en las columnas
@@ -77,9 +88,21 @@ Un fichero por fuente: `src/sources/<nombre><id>.ts` (p. ej.
   el contrato).
 - Lugar: `id` `<fuente>:<id en la fuente>[:<categoría>]` (sin `:` dentro de
   las partes), `layer`, `category` (`^[a-z][a-z0-9_]*$`), dirección
-  recortada o `null`, `districtCode` y `neighborhoodCode` con
-  `districtCodeOf` y `neighborhoodCodeOf` (`src/madridAreas.ts`), y
-  `attributes` solo con lo que pide la feature.
+  recortada o `null` (`textOrNull`), `districtCode` y `neighborhoodCode`
+  con `districtCodeOf` y `neighborhoodCodeOf` o, si la fuente trae los
+  códigos, `districtCodeOfNumber` y `neighborhoodCodeOfNumber`
+  (`src/madridAreas.ts`), y `attributes` solo con lo que pide la feature.
+  `recyclingPoint` (`src/places.ts`) y `cleanPoint` (`src/cleanPoints.ts`)
+  construyen el lugar.
+- Sin id en la fuente: `addressKey` de la dirección (`src/grouping.ts`) y
+  `keyedAddressSchema` en el esquema crudo, para que una dirección sin
+  letras ni dígitos descarte la fila. Agrupa con `groupBy` y elige la fila
+  que manda con `firstBy`, que no depende del orden de entrada. Antes,
+  comprueba en el paso 2 que dos ubicaciones distintas no compartan
+  dirección (en 900026 hizo falta la dirección ampliada).
+- Algo que le falta al lugar sin hacerlo inválido (un horario que no se
+  entiende) va en `warning` del lugar mapeado: el lugar se publica y el
+  resumen lo lista en "Warnings".
 
 Lo propio de la fuente (tabla de tipos → categorías, esquema crudo) se
 queda en su fichero; lo que vayan a usar otras fuentes va a `src/constants/`
@@ -103,6 +126,9 @@ En `fixtures/<id>/` (los CSV van sin conversión de finales de línea por
 - `README.md`: origen (dataset, fecha de descarga, `Last-Modified`, bytes,
   sha256), atribución CC BY 4.0 de datos.madrid.es y qué contiene cada
   fichero.
+- Si el fichero entero tiene menos de unas 200 filas, el recorte puede ser
+  el fichero entero. Con filas que ya se descartan en el original, cuida
+  que el recorte no pase del 2 %.
 
 ## 5. Tests
 
@@ -112,8 +138,8 @@ Skill `write-tests`. Como mínimo:
   categoría, valor desconocido rechazado por el esquema crudo, agrupación y
   `units`, id que no cambia con el número de fila, la regla de filas que
   discrepan (también con la entrada en otro orden), campos del lugar.
-- `src/pipeline.test.ts` (o uno propio de punta a punta): del
-  `reference.csv` a las bases (recuentos por categoría, filas válidas con
+- `src/pipeline.test.ts` (300276) o `src/sourcesReference.test.ts` (el
+  resto, una entrada por fuente): del `reference.csv` a las bases (recuentos por categoría, filas válidas con
   `placeRowSchema` y en orden por id, mismos bytes con las filas en otro
   orden) y cada copia rota falla con su mensaje.
 
