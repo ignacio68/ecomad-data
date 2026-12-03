@@ -38,7 +38,7 @@ app keeps a copy pinned to a commit of this repo.
 
 ## Development
 
-Requires Bun (version in `.bun-version`).
+Requires only Bun (version in `packageManager` of `package.json`); no Node.
 
 ```bash
 bun install --ignore-scripts
