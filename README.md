@@ -12,11 +12,21 @@ GitHub Pages and the scheduled workflow) comes later.
 | Source | Dataset | Format |
 | --- | --- | --- |
 | `300276` | [Contenedores de papel-cartón, envases, vidrio, orgánica y resto](https://datos.madrid.es/dataset/300276-0-contenedor-papel-carton-todos) | CSV, UTF-8 with BOM, `;`, decimal comma |
+| `204410` | [Contenedores de ropa](https://datos.madrid.es/dataset/204410-0-contenedores-ropa) | CSV, UTF-8 with BOM, `;`, decimal comma, multiline fields |
+| `300232` | [Contenedores de vidrio con publicidad](https://datos.madrid.es/dataset/300232-0-contenedores-vidrio-publicidad) | CSV, UTF-8 with BOM, `;`, decimal point |
+| `300196` | [Contenedores de aceite vegetal usado](https://datos.madrid.es/dataset/300196-0-contenedor-aceitevegetal-usado) | CSV, ISO-8859-1 (read as windows-1252), `;`, decimal comma |
+| `300384` | [Mupis de recogida de pilas](https://datos.madrid.es/dataset/300384-0-mupi-pilas) | CSV, UTF-8 with BOM, `;`, decimal point |
+| `900003` | [Contenedores de pilas en marquesinas](https://datos.madrid.es/dataset/900003-0-contenedores-pilas-marquesinas) | XLSX hosted by the EMT; the pipeline reads a CSV copy kept in `data/900003/` |
+| `200284` | [Puntos limpios fijos](https://datos.madrid.es/dataset/200284-0-puntos-limpios-fijos) | CSV, ISO-8859-1 (read as windows-1252), `;`, decimal point |
+| `300101` | [Puntos limpios móviles](https://datos.madrid.es/dataset/300101-0-puntos-limpios-moviles) | CSV, UTF-8 with BOM, `;`, decimal comma or point in the same column |
+| `900026` | [Puntos limpios móviles 24 horas](https://datos.madrid.es/dataset/900026-0-puntos-limpios-residuos) | CSV, UTF-8 with BOM, `;`, decimal comma |
+| `300198` | [Puntos limpios de proximidad](https://datos.madrid.es/dataset/300198-0-puntos-proximidad) | CSV, UTF-8 with BOM, `;`, decimal point, multiline schedule text |
 
-Each source is a declaration in `src/sources/`: dataset, stable download URL,
-format, encoding, separator, decimal separator per column, raw row schema
-(Zod) and mapping to places. Adding a source means writing its declaration
-and adding it to `src/sources/registry.ts`.
+Each source is a declaration in `src/sources/`: dataset, stable download URL
+(or the path of a copy kept in the repo), format, encoding, separator,
+decimal separator per column, raw row schema (Zod) and mapping to places.
+Adding a source means writing its declaration and adding it to
+`src/sources/registry.ts`.
 
 ## Data licence and attribution
 
@@ -25,7 +35,8 @@ The data comes from the [Madrid City Council open data portal
 [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
 licence. Source: Ayuntamiento de Madrid, datos.madrid.es. The reference files
 in `fixtures/` are excerpts of that data, modified on purpose in the
-`broken-*` copies.
+`broken-*` copies; `data/900003/` is a CSV conversion of the bus shelter
+file.
 
 The code is under the MIT licence (`LICENSE`).
 

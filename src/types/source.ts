@@ -1,7 +1,8 @@
 import type { z } from 'zod'
 import type { Place } from '../../contracts/validators/placeValidators'
 
-export type DecimalSeparator = ',' | '.'
+// 'either' accepts a comma or a point, for columns that mix both.
+export type DecimalSeparator = ',' | '.' | 'either'
 
 // windows-1252 is what the Encoding standard decodes for the iso-8859-1 label.
 export type SourceEncoding = 'utf-8' | 'windows-1252'
@@ -9,12 +10,13 @@ export type SourceEncoding = 'utf-8' | 'windows-1252'
 export interface MappedPlace {
 	place: Place
 	rowCount: number
+	// Something the place lacks without being invalid, for the run summary.
+	warning?: string
 }
 
-export interface SourceDefinition<RowSchema extends z.ZodObject> {
+interface SourceFormat<RowSchema extends z.ZodObject> {
 	id: string
 	datasetId: string
-	resourceId: string
 	format: 'csv'
 	encoding: SourceEncoding
 	delimiter: string
@@ -23,16 +25,38 @@ export interface SourceDefinition<RowSchema extends z.ZodObject> {
 	mapRows: (rows: z.infer<RowSchema>[]) => MappedPlace[]
 }
 
-export interface Source {
+export interface SourceDefinition<RowSchema extends z.ZodObject>
+	extends SourceFormat<RowSchema> {
+	resourceId: string
+}
+
+export interface BundledSourceDefinition<RowSchema extends z.ZodObject>
+	extends SourceFormat<RowSchema> {
+	bundledPath: string
+}
+
+interface SourceBase {
 	id: string
 	datasetId: string
-	resourceId: string
 	format: 'csv'
 	encoding: SourceEncoding
 	delimiter: string
 	decimalColumns: Readonly<Record<string, DecimalSeparator>>
 	rowSchema: z.ZodObject
-	downloadUrl: string
-	resourceShowUrl: string
 	mapRows: (rows: unknown[]) => MappedPlace[]
 }
+
+export interface DownloadedSource extends SourceBase {
+	origin: 'download'
+	resourceId: string
+	downloadUrl: string
+	resourceShowUrl: string
+}
+
+// A copy kept in the repo, for data the portal only links to elsewhere.
+export interface BundledSource extends SourceBase {
+	origin: 'bundled'
+	bundledPath: string
+}
+
+export type Source = DownloadedSource | BundledSource

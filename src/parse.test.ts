@@ -37,6 +37,27 @@ describe('decodeText', () => {
 			'Vía',
 		)
 	})
+
+	it('decodes ñ and the accents of district names as windows-1252', () => {
+		const latin1 = new Uint8Array(
+			[...'Chamartín;Vicálvaro;Tetuán;Peña'].map(char => char.charCodeAt(0)),
+		)
+		expect(decodeText(latin1, 'windows-1252')).toBe(
+			'Chamartín;Vicálvaro;Tetuán;Peña',
+		)
+	})
+
+	it('fails a windows-1252 source whose content is UTF-8', () => {
+		expect(() => decodeText(encode('Chamartín'), 'windows-1252')).toThrow(
+			'Content is not valid windows-1252: it is UTF-8',
+		)
+	})
+
+	it('accepts an ASCII-only windows-1252 source', () => {
+		expect(decodeText(encode('Calle Mayor'), 'windows-1252')).toBe(
+			'Calle Mayor',
+		)
+	})
 })
 
 describe('parseCsv', () => {
@@ -58,6 +79,45 @@ describe('parseCsv', () => {
 	it('keeps a decimal with the wrong separator as text', () => {
 		const [record] = parseCsv('Name;Lat;Lng\nA;40.41;-3,70\n', source).records
 		expect(record).toEqual({ Name: 'A', Lat: '40.41', Lng: '-3,70' })
+	})
+
+	it('ignores spaces around a decimal', () => {
+		const [record] = parseCsv(
+			'Name;Lat;Lng\nA; 40,41 ;-3.70 \n',
+			source,
+		).records
+		expect(record).toEqual({ Name: 'A', Lat: 40.41, Lng: -3.7 })
+	})
+
+	describe('with a column that takes either separator', () => {
+		const mixed = defineSource({
+			...source,
+			decimalColumns: { Lat: 'either', Lng: '.' },
+		})
+
+		it('reads a comma or a point in that column', () => {
+			expect(
+				parseCsv('Name;Lat;Lng\nA;40,41;-3.7\nB;40.42;-3.7\nC;40;-3\n', mixed)
+					.records,
+			).toEqual([
+				{ Name: 'A', Lat: 40.41, Lng: -3.7 },
+				{ Name: 'B', Lat: 40.42, Lng: -3.7 },
+				{ Name: 'C', Lat: 40, Lng: -3 },
+			])
+		})
+
+		it('keeps anything else in that column as text', () => {
+			const records = parseCsv(
+				'Name;Lat;Lng\nA;40,4.1;-3.7\nB;;-3.7\nC;4O,4;-3.7\n',
+				mixed,
+			).records
+			expect(records.map(({ Lat }) => Lat)).toEqual(['40,4.1', '', '4O,4'])
+		})
+
+		it('keeps the other columns strict', () => {
+			const [record] = parseCsv('Name;Lat;Lng\nA;40,41;-3,7\n', mixed).records
+			expect(record).toEqual({ Name: 'A', Lat: 40.41, Lng: '-3,7' })
+		})
 	})
 
 	it.each([

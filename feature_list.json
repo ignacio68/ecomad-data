@@ -16,5 +16,28 @@
 		},
 		"contracts_note": "contracts/ solo importa zod y ficheros de contracts/. Si una feature cambia un contrato, tras el merge hace falta un PR en ecomad-app que vuelva a fijar su copia (docs/architecture.md, Relación con la app)."
 	},
-	"features": []
+	"features": [
+		{
+			"id": "1.3",
+			"name": "v1_sources",
+			"title": "Resto de fuentes de la v1",
+			"description": "Ropa, vidrio con publicidad, aceite, pilas (mupis y copia convertida de las marquesinas) y los cuatro tipos de puntos limpios, con horarios estructurados. Issue ignacio68/ecomad-app#71. Criterios acordados con Ignacio el 2026-12-03.",
+			"depends_on": ["1.2"],
+			"outcomes": ["2"],
+			"acceptance": [
+				"Fuentes: nueve fuentes nuevas declaradas con defineSource y registradas en SOURCES: 204410 (ropa), 300232 (vidrio con publicidad), 300196 (aceite), 300384 (pilas en mupis), 900003 (pilas en marquesinas), 200284 (puntos limpios fijos), 300101 (puntos limpios móviles), 900026 (puntos limpios móviles 24 h) y 300198 (puntos limpios de proximidad). Cada una estudiada sobre el fichero real (skill add-source, paso 2)",
+				"Categorías, todas en layer recycling: clothing (204410), glass (300232, sin atributo que la distinga del vidrio de la 300276), oil (300196), battery (300384 y 900003, sin distinguir mupi de marquesina) y clean_point para los cuatro tipos de punto limpio, con el atributo kind: fixed, mobile, mobile_24h o proximity. Ropa, vidrio con publicidad, aceite y pilas llevan units en attributes (filas agrupadas en el lugar), como la 300276 [cambiado el 2026-12-03: añadido units. Decisión de Ignacio]",
+				"Ids: cada lugar tiene un id estable que nunca sale del número de fila; si la fuente no trae id, se deriva de campos estables (dirección y categoría)",
+				"Codificación: 300196 y 200284 declaradas windows-1252 y comprobadas con caracteres conocidos (ñ, tildes de distritos); el resto UTF-8 con decodificación estricta",
+				"Decimales: decimalColumns admite una columna que acepta coma o punto (pasa en 300101), con tests en el parser; las columnas con un solo separador siguen siendo estrictas. El parser ignora los espacios alrededor de un número (pasa en 300198) [cambiado el 2026-12-03: en 300198 cada columna usa un solo separador; lo que fallaba eran espacios alrededor de dos coordenadas. Decisión de Ignacio]",
+				"Horarios de los puntos limpios: atributo openingHours con la sintaxis opening_hours de OpenStreetMap y el texto original en scheduleText cuando la fuente lo trae. Fijos (200284) por una regla fija sobre su texto; móviles (300101) desde DÍA_SEMANA, HORA_INICIO y HORA_FINAL; móviles 24 h (900026) desde DÍA_SEMANA, todo el día; proximidad (300198) con una tabla propia en ecomad-data, revisada a mano, que traduce cada texto exacto (normalizando espacios, también los no separables) a su openingHours. Un texto que no está en la tabla o una regla que no encaja no descarta el lugar: el lugar se publica sin la clave openingHours y el resumen de la ejecución lo avisa [cambiado el 2026-12-03: el contrato no admite null en attributes; se omite la clave. Decisión de Ignacio]. Tests de cada caso, también del texto desconocido. Saber qué días son festivos (PH) es de la app. Los dos horarios de proximidad que no dicen los días (Centro de Mayores Manuel Alexandre y Parque Eva Duarte) se toman como todos los días, anotado en la tabla como suposición; y se mantienen, anotadas como interpretación, «Cerrado festivos y fines de semana del mes agosto» (todos los festivos del año cerrados) y «Sábados y festivos… Cerrado domingos» (un festivo en domingo, cerrado) [cambiado el 2026-12-03: decisión de Ignacio]",
+				"Marquesinas (900003): solo existe en XLSX alojado por la EMT. Se convierte a CSV una vez, fuera del repo y sin añadir dependencias; la copia vive en el repo y el pipeline la lee sin descargarla ni añadir hosts a ALLOWED_HOSTS. Su README guarda origen, fecha, sha256 del XLSX original y que se revisa una vez al año [decisión de Ignacio: la convierte Claude]",
+				"Ficheros de referencia: por fuente, en fixtures/<id>/, reference.csv real byte a byte, las tres copias rotas a propósito (codificación, columna, más de un 2 % inválidas) y README.md con origen y atribución; tests de la fuente y de punta a punta según la skill add-source",
+				"Ejecución real: bun pipeline con descarga real procesa las diez fuentes con menos de un 2 % de descartes por fuente; filas leídas, descartes, lugares por categoría y puntos limpios sin openingHours anotados en progress/impl_1.3.md",
+				"Documentación: tabla de fuentes del README.md, docs/architecture.md (Estado, Fuentes de la v1 y los atributos de horario) y la skill add-source si cambia cómo se declara una fuente",
+				"Cierre: revisión de seguridad con docs/security.md, skill pre-pr, ./init.sh en verde y veredicto del subagente reviewer en progress/review_1.3.md. Fuera de la 1.3: reglas de calidad (1.4), publicación (1.5), tabla de residuos (1.16) y fichas de la app"
+			],
+			"status": "done"
+		}
+	]
 }
