@@ -56,10 +56,10 @@ describe('containers300276', () => {
 			row({ Orden: '4', 'Código Situado': 'CS_194_010' }),
 		])
 		expect(
-			mapped.map(({ place, rowCount }) => [
+			mapped.map(({ place, rowPositions }) => [
 				place.id,
 				place.properties.attributes,
-				rowCount,
+				rowPositions.length,
 			]),
 		).toEqual([
 			['300276:CS_194_072:glass', { units: 2 }, 2],
@@ -115,14 +115,16 @@ describe('containers300276', () => {
 		]
 
 		it('takes location and address from the row with the lowest Orden', () => {
-			const [{ place, rowCount }] = mapRows(rows)
+			const [{ place, rowPositions }] = mapRows(rows)
 			expect(place.geometry.coordinates).toEqual([-3.72, 40.42])
 			expect(place.properties.address).toBe('A')
-			expect(rowCount).toBe(3)
+			expect(rowPositions).toHaveLength(3)
 		})
 
 		it('gives the same place whatever the row order', () => {
-			expect(mapRows([...rows].reverse())).toEqual(mapRows(rows))
+			expect(mapRows([...rows].reverse()).map(({ place }) => place)).toEqual(
+				mapRows(rows).map(({ place }) => place),
+			)
 		})
 	})
 })

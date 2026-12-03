@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { Position } from '../../contracts/types/place'
 import type { Place } from '../../contracts/validators/placeValidators'
 
 // 'either' accepts a comma or a point, for columns that mix both.
@@ -9,7 +10,8 @@ export type SourceEncoding = 'utf-8' | 'windows-1252'
 
 export interface MappedPlace {
 	place: Place
-	rowCount: number
+	// Position of each source row grouped in the place.
+	rowPositions: Position[]
 	// Something the place lacks without being invalid, for the run summary.
 	warning?: string
 }

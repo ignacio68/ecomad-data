@@ -1,9 +1,11 @@
 // bun pipeline [--out <dir>] [--file <sourceId>=<path>]... [--summary <path>]
+//   [--reference <manifest.json>] [--accept-drop <category>]...
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { download, sha256Hex, sourceModifiedAt } from './download'
 import { runPipeline } from './pipeline'
+import { checkAcceptDrop, referenceCounts } from './reference'
 import { SOURCES } from './sources/registry'
 import type { FetchedSource } from './types/pipeline'
 import type { Source } from './types/source'
@@ -14,6 +16,8 @@ const { values } = parseArgs({
 		out: { type: 'string', default: 'out' },
 		file: { type: 'string', multiple: true, default: [] },
 		summary: { type: 'string' },
+		reference: { type: 'string' },
+		'accept-drop': { type: 'string', multiple: true, default: [] },
 	},
 })
 
@@ -53,8 +57,23 @@ const fetchSource = async (source: Source): Promise<FetchedSource> => {
 	}
 }
 
+const readOptions = async () => {
+	const counts = values.reference
+		? referenceCounts(await Bun.file(values.reference).json())
+		: new Map<string, number>()
+	const acceptDrop = new Set(values['accept-drop'])
+	checkAcceptDrop(acceptDrop, counts)
+	return { referenceCounts: counts, acceptDrop }
+}
+
+// A wrong option is the caller's mistake: a message, not a stack trace.
+const options = await readOptions().catch((error: unknown) => {
+	console.error(error instanceof Error ? error.message : String(error))
+	process.exit(1)
+})
+
 mkdirSync(values.out, { recursive: true })
-const result = await runPipeline(SOURCES, fetchSource, values.out)
+const result = await runPipeline(SOURCES, fetchSource, values.out, options)
 const summary = formatSummary(result)
 process.stdout.write(summary)
 if (values.summary) appendFileSync(values.summary, summary)

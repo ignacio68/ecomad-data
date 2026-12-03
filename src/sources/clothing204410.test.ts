@@ -34,8 +34,8 @@ describe('clothing204410', () => {
 	})
 
 	it('maps a row to a clothing place with an id from its address', () => {
-		const [{ place, rowCount }] = mapRows([row()])
-		expect(rowCount).toBe(1)
+		const [{ place, rowPositions }] = mapRows([row()])
+		expect(rowPositions).toHaveLength(1)
 		expect(place).toEqual({
 			type: 'Feature',
 			id: '204410:AVENIDA-DE-LAS-AGUILAS-2:clothing',
@@ -76,7 +76,7 @@ describe('clothing204410', () => {
 
 		it('builds one place located by the lowest latitude and longitude', () => {
 			const [shared, other] = mapRows(rows)
-			expect(shared.rowCount).toBe(3)
+			expect(shared.rowPositions).toHaveLength(3)
 			expect(shared.place.properties.attributes).toEqual({ units: 3 })
 			expect(shared.place.geometry.coordinates).toEqual([-3.65, 40.388])
 			expect(other.place.id).toBe('204410:CALLE-MAYOR-1:clothing')
@@ -84,7 +84,9 @@ describe('clothing204410', () => {
 
 		it('gives the same places whatever the row order', () => {
 			const byId = (mapped: ReturnType<typeof mapRows>) =>
-				mapped.toSorted((a, b) => (a.place.id < b.place.id ? -1 : 1))
+				mapped
+					.map(({ place }) => place)
+					.toSorted((a, b) => (a.id < b.id ? -1 : 1))
 			expect(byId(mapRows([...rows].reverse()))).toEqual(byId(mapRows(rows)))
 		})
 	})

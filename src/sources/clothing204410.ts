@@ -36,7 +36,7 @@ type Row = z.infer<typeof rowSchema>
 const toPlace = (key: string, rows: [Row, ...Row[]]): MappedPlace => {
 	const first = firstBy(rows, row => [row.LATITUD, row.LONGITUD])
 	return {
-		rowCount: rows.length,
+		rowPositions: rows.map(row => [row.LONGITUD, row.LATITUD]),
 		place: recyclingPoint({
 			id: `${SOURCE_ID}:${key}:${CATEGORY}`,
 			source: SOURCE_ID,

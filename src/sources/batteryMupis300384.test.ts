@@ -57,9 +57,11 @@ describe('batteryMupis300384', () => {
 	it('builds one place per repeated code, whatever the row order', () => {
 		const rows = [row({ LONGITUD: -3.69 }), row({ LONGITUD: -3.7 })]
 		const [mapped] = mapRows(rows)
-		expect(mapped.rowCount).toBe(2)
+		expect(mapped.rowPositions).toHaveLength(2)
 		expect(mapped.place.properties.attributes).toEqual({ units: 2 })
 		expect(mapped.place.geometry.coordinates).toEqual([-3.7, 40.4348227])
-		expect(mapRows([...rows].reverse())).toEqual(mapRows(rows))
+		expect(mapRows([...rows].reverse()).map(({ place }) => place)).toEqual(
+			mapRows(rows).map(({ place }) => place),
+		)
 	})
 })

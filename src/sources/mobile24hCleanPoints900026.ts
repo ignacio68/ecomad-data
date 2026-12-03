@@ -60,7 +60,7 @@ const toPlace = (key: string, rows: [Row, ...Row[]]): MappedPlace => {
 		id: `${SOURCE_ID}:${key}:${CLEAN_POINT_CATEGORY}`,
 		source: SOURCE_ID,
 		kind: 'mobile_24h',
-		rowCount: rows.length,
+		rowPositions: rows.map(row => [row.LONGITUD, row.LATITUD]),
 		lng: first.LONGITUD,
 		lat: first.LATITUD,
 		name: null,

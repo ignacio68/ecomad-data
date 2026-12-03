@@ -1,9 +1,12 @@
 import type { Place } from '../../contracts/validators/placeValidators'
+import type { CategoryReport } from './quality'
 
 export interface SourcePlaces {
 	rowsRead: number
 	invalidRows: number
 	invalidPlaceRows: number
+	// Rows of valid places outside the municipality of Madrid.
+	outsideRows: number
 	discardedRows: number
 	// One line per valid place with a warning: '<place id>: <warning>'.
 	warnings: string[]
@@ -42,6 +45,7 @@ export interface SourceReport {
 
 export interface PipelineResult {
 	reports: SourceReport[]
+	categories: CategoryReport[]
 	databases: CategoryDatabase[]
 	failed: boolean
 }

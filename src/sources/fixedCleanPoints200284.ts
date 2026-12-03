@@ -113,7 +113,7 @@ const toPlace = (id: string, rows: [Row, ...Row[]]): MappedPlace => {
 		id: `${SOURCE_ID}:${id}`,
 		source: SOURCE_ID,
 		kind: 'fixed',
-		rowCount: rows.length,
+		rowPositions: rows.map(row => [row.LONGITUD, row.LATITUD]),
 		lng: first.LONGITUD,
 		lat: first.LATITUD,
 		name: textOrNull(first.NOMBRE),

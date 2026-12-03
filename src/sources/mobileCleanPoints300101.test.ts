@@ -83,12 +83,14 @@ describe('mobileCleanPoints300101', () => {
 			row({ LATITUD: 40.4 }),
 		]
 		const [mapped] = mapRows(rows)
-		expect(mapped.rowCount).toBe(2)
+		expect(mapped.rowPositions).toHaveLength(2)
 		expect(mapped.place.geometry.coordinates).toEqual([-3.711069993, 40.4])
 		expect(mapped.place.properties.attributes.openingHours).toBe(
 			'Mo 07:45-09:45; Th 16:45-18:45',
 		)
-		expect(mapRows([...rows].reverse())).toEqual(mapRows(rows))
+		expect(mapRows([...rows].reverse()).map(({ place }) => place)).toEqual(
+			mapRows(rows).map(({ place }) => place),
+		)
 	})
 
 	it.each([

@@ -96,7 +96,9 @@ describe('mobile24hCleanPoints900026', () => {
 		expect(mapped.place.properties.attributes.openingHours).toBe(
 			'We 00:00-24:00; Su 00:00-24:00',
 		)
-		expect(mapRows([...rows].reverse())).toEqual(mapRows(rows))
+		expect(mapRows([...rows].reverse()).map(({ place }) => place)).toEqual(
+			mapRows(rows).map(({ place }) => place),
+		)
 	})
 
 	it('keeps a stop with an unknown day, without hours', () => {

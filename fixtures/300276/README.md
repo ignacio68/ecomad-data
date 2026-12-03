@@ -13,3 +13,6 @@ of datos.madrid.es (Ayuntamiento de Madrid, CC BY 4.0), downloaded on
 | `broken-encoding.csv` | `reference.csv` re-encoded as ISO-8859-1, without BOM |
 | `broken-column.csv` | `reference.csv` with the `Latitud` column renamed to `Latitude` |
 | `broken-invalid-rows.csv` | `reference.csv` with `Longitud` emptied in every 20th row (6 of 120 rows, 5 %) |
+| `broken-outside.csv` | `reference.csv` with the first row (`Orden` 1, a group of one unit) moved to Pozuelo de Alarcón (`40,4351`, `-3,8136`): inside the bounding box of the contract, outside the municipality |
+| `broken-duplicates.csv` | `reference.csv` plus a copy of the row with `Orden` 2 (a group of one unit) with `Orden` 99999 and `Código Situado` `CS_999_999`: same category, coordinates and address with another id |
+| `reference-manifest.json` | A manifest with the places of each category of `reference.csv`, except packaging: 20 instead of 14 (a drop of 30 %). Hashes and sizes are made up |

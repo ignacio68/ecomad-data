@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import type { Position } from '../contracts/types/place'
 import { cleanPoint } from './cleanPoints'
 
 const fields = {
@@ -11,19 +12,23 @@ const fields = {
 	districtCode: '01',
 	neighborhoodCode: null,
 	kind: 'mobile',
-	rowCount: 2,
 	missingHoursReason: 'no openingHours: test',
 } as const
+const ROW_POSITIONS: Position[] = [
+	[-3.7, 40.4],
+	[-3.7001, 40.4001],
+]
 
 describe('cleanPoint', () => {
 	it('builds a clean point of the recycling layer with its kind and hours', () => {
 		const mapped = cleanPoint({
 			...fields,
+			rowPositions: ROW_POSITIONS,
 			openingHours: 'Mo 07:45-09:45',
 			scheduleText: 'Lunes',
 		})
 		expect(mapped).toEqual({
-			rowCount: 2,
+			rowPositions: ROW_POSITIONS,
 			place: {
 				type: 'Feature',
 				id: 'test:a:clean_point',
@@ -49,6 +54,7 @@ describe('cleanPoint', () => {
 	it('leaves out missing hours and text and warns about the hours', () => {
 		const mapped = cleanPoint({
 			...fields,
+			rowPositions: ROW_POSITIONS,
 			openingHours: null,
 			scheduleText: null,
 		})

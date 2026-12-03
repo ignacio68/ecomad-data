@@ -43,7 +43,7 @@ const toPlace = (stop: string, rows: [Row, ...Row[]]): MappedPlace => {
 		row.Direccion_completa,
 	])
 	return {
-		rowCount: rows.length,
+		rowPositions: rows.map(row => [row.Longitud, row.Latitud]),
 		place: recyclingPoint({
 			id: `${SOURCE_ID}:${stop}`,
 			source: SOURCE_ID,

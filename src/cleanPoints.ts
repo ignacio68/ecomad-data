@@ -7,13 +7,13 @@ import type { MappedPlace } from './types/source'
 // numbers or booleans.
 export const cleanPoint = ({
 	kind,
-	rowCount,
+	rowPositions,
 	openingHours,
 	scheduleText,
 	missingHoursReason,
 	...fields
 }: CleanPointFields): MappedPlace => ({
-	rowCount,
+	rowPositions,
 	place: recyclingPoint({
 		...fields,
 		category: CLEAN_POINT_CATEGORY,

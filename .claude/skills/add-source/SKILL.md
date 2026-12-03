@@ -81,14 +81,17 @@ Un fichero por fuente: `src/sources/<nombre><id>.ts` (p. ej.
   fuente falla). `z.number()` en las decimales; `z.enum` en las columnas
   categóricas que se mapean, para que un valor desconocido descarte la fila
   en lugar de inventar una categoría; `regex` en el id.
-- `mapRows(rows)`: filas ya validadas → `{ place, rowCount }[]`. Agrupa si
-  hay unidades repetidas y define qué fila manda si discrepan (en la 300276,
-  la de `Orden` más bajo), sin depender del orden de entrada. `rowCount` es
-  el número de filas del grupo (cuenta en los descartes si el lugar no pasa
-  el contrato).
+- `mapRows(rows)`: filas ya validadas → `{ place, rowPositions }[]`.
+  Agrupa si hay unidades repetidas y define qué fila manda si discrepan (en
+  la 300276, la de `Orden` más bajo), sin depender del orden de entrada.
+  `rowPositions` es la posición `[lng, lat]` de cada fila del grupo: su
+  número cuenta en los descartes si el lugar no pasa el contrato o cae
+  fuera del término municipal, y el resumen avisa si dos filas están a más
+  de 100 m (calidad, `docs/architecture.md`).
 - Lugar: `id` `<fuente>:<id en la fuente>[:<categoría>]` (sin `:` dentro de
   las partes), `layer`, `category` (`^[a-z][a-z0-9_]*$`), dirección
-  recortada o `null` (`textOrNull`), `districtCode` y `neighborhoodCode`
+  recortada o `null` (`textOrNull`; las comillas escapadas dos veces y los
+  espacios sobrantes los limpia `buildPlaces`), `districtCode` y `neighborhoodCode`
   con `districtCodeOf` y `neighborhoodCodeOf` o, si la fuente trae los
   códigos, `districtCodeOfNumber` y `neighborhoodCodeOfNumber`
   (`src/madridAreas.ts`), y `attributes` solo con lo que pide la feature.
