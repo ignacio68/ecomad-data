@@ -5,9 +5,8 @@ description: Pasada de calidad antes de pedir la revisión o abrir el PR de una 
 
 # Pasada de calidad antes del PR
 
-Origen: adaptada de la skill `pre-pr` de ecomad-app (que a su vez sale de
-la del Oceanogràfic), con la rama base `main` y las comprobaciones del
-pipeline. Tres pasadas sobre el diff, corrección de lo que es de la feature
+Origen: adaptada de la skill `pre-pr` de ecomad-app, con la rama base
+`main` y las comprobaciones del pipeline. Tres pasadas sobre el diff, corrección de lo que es de la feature
 e informe. **No es la revisión**: esa la hace siempre el subagente
 `reviewer`, que escribe `progress/review_<id>.md`.
 
