@@ -259,8 +259,10 @@ una fuente no trae id, el pipeline lo deriva de
 campos estables (dirección y categoría), nunca del número de fila; la
 unicidad de los ids es una regla de calidad.
 
-**Atributos de los puntos limpios** (1.3; los demás lugares de la 1.3
-publican `attributes` vacío):
+**Atributos de los lugares de la 1.3**: ropa, vidrio con publicidad,
+aceite y pilas (204410, 300232, 300196, 300384 y 900003) llevan `units`,
+el número de filas de la fuente agrupadas en el lugar, como en 300276. Los
+puntos limpios llevan:
 
 | Atributo | Valor |
 | --- | --- |

@@ -166,9 +166,10 @@ códigos y con nombres antiguos, `AMBROZ` y `SAN ANDRES`) y en todos los de
   (`Avenida del Camino de Santiago, 50` y `…,50`) es la misma para dos
   paradas a ~1,2 km, miércoles y viernes. Con la corta quedarían en un
   lugar con la posición de una sola.
-- **Atributos**: solo los de los puntos limpios. Ropa, vidrio con
-  publicidad, aceite y pilas publican `attributes: {}` (la feature no pide
-  `units`, aunque 300276 lo tenga).
+- **Atributos**: `units` (filas agrupadas en el lugar) en ropa, vidrio con
+  publicidad, aceite y pilas, como en 300276 (ronda 2, criterio 2 cambiado
+  por Ignacio); `kind`, `openingHours` y `scheduleText` en los puntos
+  limpios.
 - **Nombre**: `NOMBRE` en 200284 y `CENTRO` en 300198; nulo en el resto.
   `NOMBRE` de 300232 y 300384 es la dirección y se usa como dirección.
 - **Distrito y barrio por código** cuando la fuente los trae
@@ -194,7 +195,32 @@ códigos y con nombres antiguos, `AMBROZ` y `SAN ANDRES`) y en todos los de
   (≤ 190 filas); en el resto, cada N-ésima fila más los casos raros
   (README de cada uno).
 
-## Dudas para Ignacio
+## Ronda 2 (2026-12-03)
+
+Cambios de `progress/review_1.3.md` y decisiones de Ignacio (criterios
+editados por la sesión principal en 498807b y e538377):
+
+- `units` en 204410, 300232, 300196, 300384 y 900003, con tests en cada
+  fuente (grupos de 2 y 3 filas) y en `src/sourcesReference.test.ts` (la
+  suma de `units` es igual a las filas válidas). `docs/architecture.md` ya
+  no dice que publican `attributes` vacío.
+- Tabla de 300198 anotada: las dos suposiciones de "todos los días"
+  (Centro de Mayores Manuel Alexandre y Parque Eva Duarte) y las dos
+  interpretaciones ("Cerrado festivos y fines de semana del mes agosto" →
+  todos los festivos del año cerrados; "Sábados y festivos… Cerrado
+  domingos" → un festivo en domingo, cerrado), aceptadas por Ignacio.
+- `fixedOpeningHours` (200284) exige que cada franja empiece antes de
+  acabar, con test.
+- Decididas sin cambios: `openingHours` se omite (no nulo), festivos no
+  mencionados sin `PH`, Albufera 250 a ignacio68/ecomad-data#5 (1.4).
+
+Ejecución real repetida (`bun pipeline` con descarga, salida 0): mismas
+filas, descartes y lugares que en la tabla de arriba; 0 puntos limpios sin
+`openingHours`. Suma de `units`: 204410 570 (máx. 3), 300232 189, 300196
+122 (máx. 3), 300384 400, 900003 1.492 (máx. 2). `./init.sh` en verde
+(387 tests).
+
+## Dudas para Ignacio (ronda 1; resueltas en la ronda 2)
 
 - **Horarios de proximidad interpretados**: `Invierno de 9:00 a 21:00.
   Verano de 9:00 a 21:00.` y `de 7:00 a 24:00 horas.` no dicen días; se
