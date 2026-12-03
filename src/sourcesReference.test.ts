@@ -29,6 +29,7 @@ const CASES: {
 	encodingError: string
 	column: [string, string]
 	brokenRowsError: string
+	warnings?: string[]
 }[] = [
 	{
 		source: clothing204410,
@@ -39,6 +40,9 @@ const CASES: {
 		encodingError: 'Content is not valid utf-8',
 		column: ['LATITUD', 'LATITUDE'],
 		brokenRowsError: '3 of 64 rows discarded, more than 2 %',
+		warnings: [
+			'204410:AVENIDA-DE-LA-ALBUFERA-250:clothing: 3 rows up to 644 m apart',
+		],
 	},
 	{
 		source: glass300232,
@@ -190,6 +194,7 @@ describe.each(CASES)('pipeline with the $source.id reference file', ({
 	encodingError,
 	column: [column, renamed],
 	brokenRowsError,
+	warnings = [],
 }) => {
 	it('builds valid places of its category, in order by id', async () => {
 		const { reports, databases, failed } = await run(
@@ -201,8 +206,9 @@ describe.each(CASES)('pipeline with the $source.id reference file', ({
 			rowsRead: rows,
 			invalidRows,
 			invalidPlaceRows: 0,
+			outsideRows: 0,
 			discardedRows: invalidRows,
-			warnings: [],
+			warnings,
 		})
 		expect(databases.map(db => [db.category, db.count])).toEqual([
 			[category, places],

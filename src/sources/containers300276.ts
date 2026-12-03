@@ -50,7 +50,7 @@ const toPlace = (id: string, rows: Row[]): MappedPlace => {
 	const [first] = [...rows].sort(byOrden)
 	const address = first.Dirección.trim()
 	return {
-		rowCount: rows.length,
+		rowPositions: rows.map(row => [row.Longitud, row.Latitud]),
 		place: {
 			type: 'Feature',
 			id,

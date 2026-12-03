@@ -7,7 +7,9 @@ import { placeRowSchema } from '../contracts/validators/placeValidators'
 import { sha256Hex } from './download'
 import { DownloadError } from './errors'
 import { runPipeline } from './pipeline'
+import { referenceCounts } from './reference'
 import { containers300276 } from './sources/containers300276'
+import { formatSummary } from './summary'
 import type { FetchedSource } from './types/pipeline'
 
 const FIXTURES = join(import.meta.dir, '..', 'fixtures', '300276')
@@ -43,6 +45,18 @@ const fixture = (name: string) => readFileSync(join(FIXTURES, name))
 const run = (bytes: Uint8Array) =>
 	runPipeline([containers300276], fromBytes(bytes), tempDir())
 
+const placesByCategory = (databases: { category: string; count: number }[]) =>
+	databases.map(({ category, count }) => [category, count])
+
+// The places of reference.csv, except packaging: 20 instead of 14 (a drop
+// of 30 %).
+const referenceOptions = (acceptDrop: string[] = []) => ({
+	referenceCounts: referenceCounts(
+		JSON.parse(fixture('reference-manifest.json').toString()),
+	),
+	acceptDrop: new Set(acceptDrop),
+})
+
 const readRows = (path: string) => {
 	const db = new Database(path, { readonly: true })
 	try {
@@ -71,6 +85,7 @@ describe('pipeline with the 300276 reference file', () => {
 			rowsRead: REFERENCE_ROWS,
 			invalidRows: 0,
 			invalidPlaceRows: 0,
+			outsideRows: 0,
 			discardedRows: 0,
 			warnings: [],
 		})
@@ -122,6 +137,100 @@ describe('pipeline with the 300276 reference file', () => {
 		expect(failed).toBe(true)
 		expect(reports[0].error).toContain(error)
 		expect(databases).toEqual([])
+	})
+
+	it('publishes addresses with the quotes escaped once', async () => {
+		const { databases } = await run(fixture('reference.csv'))
+		const paper = databases.find(db => db.category === 'paper')
+		const rows = readRows(paper?.path ?? '').map(row =>
+			placeRowSchema.parse(row),
+		)
+		expect(
+			rows.find(({ id }) => id === '300276:CS_194_016:paper')?.address,
+		).toBe('CALLE MARIO MORENO "CANTINFLAS", 42')
+	})
+
+	it('discards a place outside Madrid and counts its row', async () => {
+		const { reports, databases, failed } = await run(
+			fixture('broken-outside.csv'),
+		)
+		expect(failed).toBe(false)
+		expect(reports[0].result).toMatchObject({
+			outsideRows: 1,
+			discardedRows: 1,
+		})
+		expect(placesByCategory(databases)).toEqual([
+			['glass', 13],
+			['organic', 13],
+			['packaging', 14],
+			['paper', 12],
+			['rest', 14],
+		])
+	})
+
+	it('keeps one place of an exact duplicate, without a discard', async () => {
+		const { reports, categories, databases, failed } = await run(
+			fixture('broken-duplicates.csv'),
+		)
+		expect(failed).toBe(false)
+		expect(reports[0].result?.discardedRows).toBe(0)
+		expect(
+			categories.find(({ category }) => category === 'glass'),
+		).toMatchObject({ count: 13, duplicates: 1, error: null })
+		const glass = databases.find(db => db.category === 'glass')
+		const ids = readRows(glass?.path ?? '').map(
+			row => placeRowSchema.parse(row).id,
+		)
+		expect(ids).toContain('300276:CS_194_072:glass')
+		expect(ids).not.toContain('300276:CS_999_999:glass')
+	})
+
+	it('fails every category when two sources give the same ids', async () => {
+		const { categories, databases, failed } = await runPipeline(
+			[containers300276, containers300276],
+			fromBytes(fixture('reference.csv')),
+			tempDir(),
+		)
+		expect(failed).toBe(true)
+		expect(databases).toEqual([])
+		expect(categories.find(({ category }) => category === 'glass')?.error).toBe(
+			'13 repeated ids (first: 300276:CS_015_004:glass)',
+		)
+	})
+
+	it('fails a category that drops 30 % and writes the others', async () => {
+		const result = await runPipeline(
+			[containers300276],
+			fromBytes(fixture('reference.csv')),
+			tempDir(),
+			referenceOptions(),
+		)
+		expect(result.failed).toBe(true)
+		expect(placesByCategory(result.databases)).toEqual([
+			['glass', 13],
+			['organic', 13],
+			['paper', 13],
+			['rest', 14],
+		])
+		expect(formatSummary(result)).toContain(
+			'| packaging | failed | 14 | 20 | failed | 0 | 0 | 14 places against 20 in the reference, a drop of 30.0 % (more than 20 %) |',
+		)
+	})
+
+	it('accepts the drop of a category given on purpose', async () => {
+		const result = await runPipeline(
+			[containers300276],
+			fromBytes(fixture('reference.csv')),
+			tempDir(),
+			referenceOptions(['packaging']),
+		)
+		expect(result.failed).toBe(false)
+		expect(placesByCategory(result.databases)).toEqual(
+			REFERENCE_PLACES_BY_CATEGORY,
+		)
+		expect(formatSummary(result)).toContain(
+			'| packaging | ok | 14 | 20 | accepted | 0 | 0 | - |',
+		)
 	})
 
 	it('reports the HTTP status of a failed download', async () => {

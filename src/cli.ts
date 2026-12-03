@@ -1,9 +1,11 @@
 // bun pipeline [--out <dir>] [--file <sourceId>=<path>]... [--summary <path>]
+//   [--reference <manifest.json>] [--accept-drop <category>]...
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { download, sha256Hex, sourceModifiedAt } from './download'
 import { runPipeline } from './pipeline'
+import { referenceCounts } from './reference'
 import { SOURCES } from './sources/registry'
 import type { FetchedSource } from './types/pipeline'
 import type { Source } from './types/source'
@@ -14,6 +16,8 @@ const { values } = parseArgs({
 		out: { type: 'string', default: 'out' },
 		file: { type: 'string', multiple: true, default: [] },
 		summary: { type: 'string' },
+		reference: { type: 'string' },
+		'accept-drop': { type: 'string', multiple: true, default: [] },
 	},
 })
 
@@ -53,8 +57,21 @@ const fetchSource = async (source: Source): Promise<FetchedSource> => {
 	}
 }
 
+const counts = values.reference
+	? referenceCounts(await Bun.file(values.reference).json())
+	: new Map<string, number>()
+const acceptDrop = new Set(values['accept-drop'])
+for (const category of acceptDrop) {
+	if (!counts.has(category)) {
+		throw new Error(`--accept-drop ${category}: not in the reference`)
+	}
+}
+
 mkdirSync(values.out, { recursive: true })
-const result = await runPipeline(SOURCES, fetchSource, values.out)
+const result = await runPipeline(SOURCES, fetchSource, values.out, {
+	referenceCounts: counts,
+	acceptDrop,
+})
 const summary = formatSummary(result)
 process.stdout.write(summary)
 if (values.summary) appendFileSync(values.summary, summary)

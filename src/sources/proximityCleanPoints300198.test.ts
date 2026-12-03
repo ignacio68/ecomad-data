@@ -119,8 +119,10 @@ describe('proximityCleanPoints300198', () => {
 			row({ CENTRO: 'A', LATITUD: 40.41 }),
 		]
 		const [mapped] = mapRows(rows)
-		expect(mapped.rowCount).toBe(2)
+		expect(mapped.rowPositions).toHaveLength(2)
 		expect(mapped.place.properties.name).toBe('A')
-		expect(mapRows([...rows].reverse())).toEqual(mapRows(rows))
+		expect(mapRows([...rows].reverse()).map(({ place }) => place)).toEqual(
+			mapRows(rows).map(({ place }) => place),
+		)
 	})
 })

@@ -66,9 +66,11 @@ describe('oil300196', () => {
 			row({ 'TIPO  SITUADO': 'Punto Limpio De Proximidad', LATITUD: 40.43 }),
 		]
 		const [mapped] = mapRows(rows)
-		expect(mapped.rowCount).toBe(2)
+		expect(mapped.rowPositions).toHaveLength(2)
 		expect(mapped.place.properties.attributes).toEqual({ units: 2 })
 		expect(mapped.place.geometry.coordinates).toEqual([-3.62, 40.43])
-		expect(mapRows([...rows].reverse())).toEqual(mapRows(rows))
+		expect(mapRows([...rows].reverse()).map(({ place }) => place)).toEqual(
+			mapRows(rows).map(({ place }) => place),
+		)
 	})
 })

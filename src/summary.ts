@@ -21,12 +21,32 @@ const warningLines = (reports: PipelineResult['reports']) => {
 		: ['## Warnings', '', '| Source | Warning |', '| --- | --- |', ...rows, '']
 }
 
-export const formatSummary = ({ reports, databases }: PipelineResult) => {
+const categoryWarningLines = (categories: PipelineResult['categories']) => {
+	const rows = categories.flatMap(({ category, warnings }) =>
+		warnings.map(warning => `| ${cell(category)} | ${cell(warning)} |`),
+	)
+	return rows.length === 0
+		? []
+		: [
+				'## Category warnings',
+				'',
+				'| Category | Warning |',
+				'| --- | --- |',
+				...rows,
+				'',
+			]
+}
+
+export const formatSummary = ({
+	reports,
+	categories,
+	databases,
+}: PipelineResult) => {
 	const lines = [
 		'## Sources',
 		'',
-		'| Source | Result | HTTP | Bytes | SHA-256 | Modified | Rows read | Discarded | Warnings | Error |',
-		'| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+		'| Source | Result | HTTP | Bytes | SHA-256 | Modified | Rows read | Discarded | Outside Madrid | Warnings | Error |',
+		'| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
 		...reports.map(report =>
 			[
 				'',
@@ -38,8 +58,30 @@ export const formatSummary = ({ reports, databases }: PipelineResult) => {
 				cell(report.sourceModifiedAt),
 				cell(report.result?.rowsRead ?? null),
 				cell(report.result?.discardedRows ?? null),
+				cell(report.result?.outsideRows ?? null),
 				cell(report.result?.warnings.length ?? null),
 				cell(report.error),
+				'',
+			]
+				.join(' | ')
+				.trim(),
+		),
+		'',
+		'## Quality by category',
+		'',
+		'| Category | Result | Places | Reference | Drop check | Exact duplicates | Warnings | Error |',
+		'| --- | --- | --- | --- | --- | --- | --- | --- |',
+		...categories.map(category =>
+			[
+				'',
+				cell(category.category),
+				category.error === null ? 'ok' : 'failed',
+				category.count,
+				cell(category.referenceCount),
+				category.dropCheck,
+				category.duplicates,
+				category.warnings.length,
+				cell(category.error),
 				'',
 			]
 				.join(' | ')
@@ -56,6 +98,7 @@ export const formatSummary = ({ reports, databases }: PipelineResult) => {
 		),
 		'',
 		...warningLines(reports),
+		...categoryWarningLines(categories),
 	]
 	return lines.join('\n')
 }
