@@ -1,23 +1,44 @@
 import { parse } from 'csv-parse/sync'
-import { DECIMAL_PATTERNS } from './constants/pipeline'
+import { ASCII_MAX, DECIMAL_PATTERNS } from './constants/pipeline'
 import { SourceError } from './errors'
 import type { ParsedCsv } from './types/pipeline'
 import type { DecimalSeparator, Source, SourceEncoding } from './types/source'
 
-// The BOM is dropped; any byte that does not decode cleanly fails the source.
-export const decodeText = (bytes: Uint8Array, encoding: SourceEncoding) => {
+const strictDecode = (bytes: Uint8Array, encoding: SourceEncoding) =>
+	new TextDecoder(encoding, { fatal: true }).decode(bytes)
+
+const isUtf8WithAccents = (bytes: Uint8Array) => {
+	if (!bytes.some(byte => byte > ASCII_MAX)) return false
 	try {
-		return new TextDecoder(encoding, { fatal: true }).decode(bytes)
+		strictDecode(bytes, 'utf-8')
+		return true
+	} catch {
+		return false
+	}
+}
+
+// The BOM is dropped; any byte that does not decode cleanly fails the source.
+// Every byte decodes in windows-1252, so a UTF-8 file declared as
+// windows-1252 is caught by decoding it as UTF-8: Spanish text in
+// ISO-8859-1 practically never decodes as UTF-8.
+export const decodeText = (bytes: Uint8Array, encoding: SourceEncoding) => {
+	if (encoding === 'windows-1252' && isUtf8WithAccents(bytes)) {
+		throw new SourceError(`Content is not valid ${encoding}: it is UTF-8`)
+	}
+	try {
+		return strictDecode(bytes, encoding)
 	} catch {
 		throw new SourceError(`Content is not valid ${encoding}`)
 	}
 }
 
 // Unparseable values stay as text so the raw row schema rejects the row.
-const toNumber = (value: string, separator: DecimalSeparator) =>
-	DECIMAL_PATTERNS[separator].test(value)
-		? Number(value.replace(',', '.'))
+const toNumber = (value: string, separator: DecimalSeparator) => {
+	const text = value.trim()
+	return DECIMAL_PATTERNS[separator].test(text)
+		? Number(text.replace(',', '.'))
 		: value
+}
 
 const checkHeader = (header: string[], expected: string[]) => {
 	const missing = expected.filter(column => !header.includes(column))

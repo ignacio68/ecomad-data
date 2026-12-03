@@ -72,6 +72,7 @@ describe('pipeline with the 300276 reference file', () => {
 			invalidRows: 0,
 			invalidPlaceRows: 0,
 			discardedRows: 0,
+			warnings: [],
 		})
 		expect(databases.map(({ category, count }) => [category, count])).toEqual(
 			REFERENCE_PLACES_BY_CATEGORY,

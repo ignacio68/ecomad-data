@@ -34,6 +34,7 @@ describe('formatSummary', () => {
 						invalidRows: 0,
 						invalidPlaceRows: 0,
 						discardedRows: 0,
+						warnings: ['300276:a: Opening hours unknown', '300276:<b>: x|y'],
 					},
 					error: null,
 				},
@@ -49,11 +50,43 @@ describe('formatSummary', () => {
 			],
 		})
 		expect(summary).toContain(
-			`| 300276 | ok | 200 | 10 | ${'a'.repeat(64)} | 2026-10-16T10:22:45.000Z | 3 | 0 | - |`,
+			`| 300276 | ok | 200 | 10 | ${'a'.repeat(64)} | 2026-10-16T10:22:45.000Z | 3 | 0 | 2 | - |`,
 		)
 		expect(summary).toContain(
-			'| other | failed | 403 | - | - | - | - | - | HTTP 403 |',
+			'| other | failed | 403 | - | - | - | - | - | - | HTTP 403 |',
 		)
 		expect(summary).toContain(`| glass | 2 | 4096 | ${'f'.repeat(64)} |`)
+	})
+
+	it('lists the warnings of each source, escaped', () => {
+		const summary = formatSummary({
+			failed: false,
+			databases: [],
+			reports: [
+				{
+					sourceId: '300198',
+					httpStatus: 200,
+					bytes: 10,
+					sha256: 'a'.repeat(64),
+					sourceModifiedAt: null,
+					result: {
+						rowsRead: 3,
+						invalidRows: 0,
+						invalidPlaceRows: 0,
+						discardedRows: 0,
+						warnings: ['300198:a: Opening hours unknown', '300198:b: <x>|y'],
+					},
+					error: null,
+				},
+			],
+		})
+		expect(summary).toContain(
+			'## Warnings\n\n| Source | Warning |\n| --- | --- |\n| 300198 | 300198:a: Opening hours unknown |\n| 300198 | 300198:b: &#60;x&#62;&#124;y |\n',
+		)
+	})
+
+	it('leaves the warnings out when there are none', () => {
+		const summary = formatSummary({ failed: false, databases: [], reports: [] })
+		expect(summary).not.toContain('## Warnings')
 	})
 })

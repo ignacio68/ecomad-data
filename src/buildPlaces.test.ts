@@ -16,10 +16,15 @@ const source = defineSource({
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: {},
-	rowSchema: z.object({ code: z.string().min(1), outside: z.boolean() }),
+	rowSchema: z.object({
+		code: z.string().min(1),
+		outside: z.boolean(),
+		warning: z.string().optional(),
+	}),
 	mapRows: rows =>
-		rows.map(({ code, outside }) => ({
+		rows.map(({ code, outside, warning }) => ({
 			rowCount: 1,
+			warning,
 			place: {
 				type: 'Feature',
 				id: `test:${code}`,
@@ -72,6 +77,16 @@ describe('buildPlaces', () => {
 			discardedRows: 2,
 		})
 		expect(result.places).toHaveLength(98)
+	})
+
+	it('lists the warnings of the valid places', () => {
+		const result = buildPlaces(source, [
+			{ code: 'a', outside: false, warning: 'Opening hours unknown' },
+			{ code: 'b', outside: false },
+			...validRecords(98),
+			{ code: 'far', outside: true, warning: 'Opening hours unknown' },
+		])
+		expect(result.warnings).toEqual(['test:a: Opening hours unknown'])
 	})
 
 	it('fails the source when more than 2 % of the rows are discarded', () => {

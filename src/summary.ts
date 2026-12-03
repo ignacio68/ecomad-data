@@ -10,12 +10,23 @@ export const escapeText = (text: string) =>
 const cell = (value: string | number | null) =>
 	value === null ? '-' : escapeText(String(value))
 
+const warningLines = (reports: PipelineResult['reports']) => {
+	const rows = reports.flatMap(({ sourceId, result }) =>
+		(result?.warnings ?? []).map(
+			warning => `| ${cell(sourceId)} | ${cell(warning)} |`,
+		),
+	)
+	return rows.length === 0
+		? []
+		: ['## Warnings', '', '| Source | Warning |', '| --- | --- |', ...rows, '']
+}
+
 export const formatSummary = ({ reports, databases }: PipelineResult) => {
 	const lines = [
 		'## Sources',
 		'',
-		'| Source | Result | HTTP | Bytes | SHA-256 | Modified | Rows read | Discarded | Error |',
-		'| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+		'| Source | Result | HTTP | Bytes | SHA-256 | Modified | Rows read | Discarded | Warnings | Error |',
+		'| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
 		...reports.map(report =>
 			[
 				'',
@@ -27,6 +38,7 @@ export const formatSummary = ({ reports, databases }: PipelineResult) => {
 				cell(report.sourceModifiedAt),
 				cell(report.result?.rowsRead ?? null),
 				cell(report.result?.discardedRows ?? null),
+				cell(report.result?.warnings.length ?? null),
 				cell(report.error),
 				'',
 			]
@@ -43,6 +55,7 @@ export const formatSummary = ({ reports, databases }: PipelineResult) => {
 				`| ${cell(category)} | ${count} | ${bytes} | ${sha256} |`,
 		),
 		'',
+		...warningLines(reports),
 	]
 	return lines.join('\n')
 }

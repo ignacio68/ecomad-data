@@ -1,5 +1,6 @@
 // bun pipeline [--out <dir>] [--file <sourceId>=<path>]... [--summary <path>]
 import { appendFileSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { download, sha256Hex, sourceModifiedAt } from './download'
 import { runPipeline } from './pipeline'
@@ -24,16 +25,21 @@ const localFiles = new Map(
 	}),
 )
 
+const readLocalFile = async (path: string): Promise<FetchedSource> => {
+	const bytes = await Bun.file(path).bytes()
+	return {
+		httpStatus: null,
+		bytes,
+		sha256: sha256Hex(bytes),
+		sourceModifiedAt: null,
+	}
+}
+
 const fetchSource = async (source: Source): Promise<FetchedSource> => {
 	const localPath = localFiles.get(source.id)
-	if (localPath) {
-		const bytes = await Bun.file(localPath).bytes()
-		return {
-			httpStatus: null,
-			bytes,
-			sha256: sha256Hex(bytes),
-			sourceModifiedAt: null,
-		}
+	if (localPath) return readLocalFile(localPath)
+	if (source.origin === 'bundled') {
+		return readLocalFile(join(import.meta.dir, '..', source.bundledPath))
 	}
 	const result = await download(source.downloadUrl)
 	return {

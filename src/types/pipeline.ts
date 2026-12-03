@@ -5,6 +5,8 @@ export interface SourcePlaces {
 	invalidRows: number
 	invalidPlaceRows: number
 	discardedRows: number
+	// One line per valid place with a warning: '<place id>: <warning>'.
+	warnings: string[]
 	places: Place[]
 }
 

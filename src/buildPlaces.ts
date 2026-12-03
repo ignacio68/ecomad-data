@@ -18,11 +18,16 @@ export const buildPlaces = (
 		if (parsed.success) validRows.push(parsed.data)
 	}
 	const places: Place[] = []
+	const warnings: string[] = []
 	let invalidPlaceRows = 0
-	for (const { place, rowCount } of source.mapRows(validRows)) {
+	for (const { place, rowCount, warning } of source.mapRows(validRows)) {
 		const parsed = placeSchema.safeParse(place)
-		if (parsed.success) places.push(parsed.data)
-		else invalidPlaceRows += rowCount
+		if (!parsed.success) {
+			invalidPlaceRows += rowCount
+			continue
+		}
+		places.push(parsed.data)
+		if (warning) warnings.push(`${parsed.data.id}: ${warning}`)
 	}
 	const invalidRows = records.length - validRows.length
 	const discardedRows = invalidRows + invalidPlaceRows
@@ -36,6 +41,7 @@ export const buildPlaces = (
 		invalidRows,
 		invalidPlaceRows,
 		discardedRows,
+		warnings,
 		places,
 	}
 }
