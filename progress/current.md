@@ -5,8 +5,8 @@ el backlog está en los issues de este repo (`gh issue list`) y la historia
 en `progress/history.md`.
 
 **Feature:** ninguna en curso en este repo. La 1.2 se está cerrando desde
-ecomad-app (su `feature_list.json` y su `progress/impl_1.2.md`); las
-features del pipeline se siguen aquí a partir de la 1.3.
+el repo de la app (privado), donde están sus criterios y su seguimiento;
+las features del pipeline se siguen aquí a partir de la 1.3.
 
 **Última actualización:** 2026-12-03
 

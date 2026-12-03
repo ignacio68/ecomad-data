@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Mapa del repo para agentes: qué leer y cuándo. Las reglas duras están en
-[CLAUDE.md](CLAUDE.md). Este repo se trabaja sin la app: todo lo necesario
-está aquí, y lo que es de la app se enlaza.
+[CLAUDE.md](CLAUDE.md). Este repo se trabaja sin la app, que es un repo
+privado: todo lo necesario está aquí.
 
 ## Al empezar una sesión
 
@@ -36,7 +36,7 @@ Cada regla vive en un solo sitio; los demás enlazan a él.
 | Comprobar que el repo está sano | `docs/verification.md` |
 | Añadir o cambiar una fuente de datos | Skill `add-source` |
 | Saber qué se decidió en features anteriores | `progress/history.md` |
-| Para qué sirve la app y qué tiene que cumplir | [outcomes.md de ecomad-app](https://github.com/ignacio68/ecomad-app/blob/main/docs/outcomes.md) |
+| Para qué sirve la app y qué objetivos afectan al pipeline | `docs/architecture.md`, "Objetivos que afectan al pipeline" |
 
 ## Ficheros de `progress/`
 

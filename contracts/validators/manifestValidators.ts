@@ -77,7 +77,7 @@ const noticeTextSchema = z
 		message: 'Notices cannot contain links',
 	})
 
-// One text per app language (src/i18n/languages.ts).
+// One text per language the app supports.
 const noticeSchema = z.object({
 	text: z.object({ es: noticeTextSchema, en: noticeTextSchema }),
 	level: z.enum(['info', 'warning', 'critical']),

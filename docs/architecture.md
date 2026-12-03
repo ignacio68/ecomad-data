@@ -1,10 +1,26 @@
 # Arquitectura
 
-Pipeline de datos de [Ecomad](https://github.com/ignacio68/ecomad-app): baja
-los datos abiertos de datos.madrid.es, los valida y normaliza y genera una
-base SQLite por categoría. La app los descarga y los usa sin conexión. Las
-decisiones de fondo del producto están en
-[outcomes.md de ecomad-app](https://github.com/ignacio68/ecomad-app/blob/main/docs/outcomes.md).
+Pipeline de datos de Ecomad, una app móvil que localiza servicios
+ecológicos y sostenibles de Madrid (contenedores, puntos limpios…) a partir
+de datos abiertos. Baja los datos de datos.madrid.es, los valida y
+normaliza y genera una base SQLite por categoría. La app, en un repo
+privado, descarga lo que publica este repo y lo usa sin conexión.
+
+## Objetivos que afectan al pipeline
+
+Ecomad se mide con unos objetivos comprobables (*outcomes*) numerados. Los
+que afectan a este repo, y lo que le exigen:
+
+| # | Objetivo | Qué exige al pipeline |
+| --- | --- | --- |
+| 2 | **Datos frescos y robustos.** La app nunca va más de 48 h por detrás del portal; si una fuente cambia de formato, sigue la última versión válida y llega un aviso | Ejecución programada (cron) y comprobación de frescura; lo que no valida no se publica: esa categoría conserva su última versión válida, y la Action falla y avisa |
+| 3 | **Coste cero.** La infraestructura cuesta 0 €/mes | Solo servicios gratuitos: repo público, GitHub Actions y GitHub Pages, sin dominio propio |
+| 4 | **Capas fáciles.** Añadir una capa es declarar fuente, mapeo y ficha, sin tocar las demás | Una fuente es una declaración (`src/sources/`) más su registro; la ficha es cosa de la app |
+| 6 | **Búsqueda por residuo** ("sartén" → qué contenedor o punto limpio), sin conexión | Publicar la tabla de residuos (`wasteGuide`), con sinónimos y destinos |
+| 7 | **Robustez.** La app nunca se rompe por los datos y se puede corregir sin publicar una versión nueva | Manifiesto versionado con hash por fichero, calidad en el pipeline (coordenadas dentro de Madrid, sin duplicados, no publicar si una categoría cae más de un 20 %) y configuración remota (desactivar capas, avisos, versión mínima) |
+
+Los demás objetivos de la app (rapidez, accesibilidad, idiomas) no afectan
+al pipeline.
 
 ```
  datos.madrid.es ──► pipeline (este repo, GitHub Action)
@@ -16,14 +32,14 @@ decisiones de fondo del producto están en
                                    v1/<categoría>.<sha256>.db (SQLite; inmutables, 7 días de margen)
                                                                   │ HTTPS
                                                                   ▼
-                     app (ecomad-app): manifiesto → descarga lo que cambió → hash → Zod por fila → SQLite
+                     app (repo privado): manifiesto → descarga lo que cambió → hash → Zod por fila → SQLite
 ```
 
 ## Estado
 
 | Feature | Qué hay |
 | --- | --- |
-| 1.2 (seguida desde ecomad-app) | Harness, contratos, declaración de fuentes, descarga, parseo, mapeo y validación de la 300276 y una base por categoría en `out/`. Nada se publica |
+| 1.2 (seguida desde el repo de la app) | Harness, contratos, declaración de fuentes, descarga, parseo, mapeo y validación de la 300276 y una base por categoría en `out/`. Nada se publica |
 | 1.3 en adelante | Resto de fuentes de la v1 (1.3), calidad (1.4), publicación en Pages, manifiesto y cron (1.5). Se siguen en `feature_list.json` y `progress/` de este repo |
 
 ## Estructura
@@ -52,18 +68,24 @@ Dónde va cada cosa (constantes, tipos, tests): [conventions.md](conventions.md)
 
 ## Relación con la app
 
-- La app (`ignacio68/ecomad-app`) guarda una copia de `contracts/` (sin los
-  tests) en `shared/contracts/` dentro de su `src/`, fijada a un commit de `main`
-  de este repo, con el SHA en la cabecera de cada fichero. La actualiza su
-  script `bun contracts:sync <commit>`, que solo acepta imports de `zod` o
-  entre ficheros de la propia copia. Por eso **los contratos solo importan
-  `zod` y otros ficheros de `contracts/`**, nunca `src/` ni otras
-  dependencias.
-- Un cambio de contrato es un PR aquí y, tras el merge, otro en la app que
-  fija la copia al commit nuevo de `main` (`git rev-parse origin/main`).
-  Un cambio incompatible sigue "Esquemas futuros" (abajo).
-- La app tiene su propia arquitectura (sincronización, SQLite, mapa):
-  [architecture.md de ecomad-app](https://github.com/ignacio68/ecomad-app/blob/main/docs/architecture.md).
+La app es un repo privado. Solo depende de este repo por dos vías:
+
+- **Lo publicado** (desde la 1.5, en GitHub Pages): `v1/manifest.json`, una
+  base SQLite por categoría (`v1/<categoría>.<sha256>.db`, con la tabla
+  `places` de las filas de `placeRowSchema`) y la tabla de residuos
+  (`v1/waste-guide.<sha256>.json`). La app descarga el manifiesto, baja lo
+  que cambió, comprueba tamaño y hash, valida cada fila con Zod y la copia
+  en su propia base. Su formato está en "Contratos" (abajo).
+- **Los contratos**: la app guarda una copia de `contracts/` (sin los
+  tests), fijada a un commit de `main` de este repo, con el SHA en la
+  cabecera de cada fichero. Su script de sincronización solo acepta
+  imports de `zod` o entre ficheros de la propia copia. Por eso **los
+  contratos solo importan `zod` y otros ficheros de `contracts/`**, nunca
+  `src/` ni otras dependencias.
+
+Un cambio de contrato es un PR aquí y, tras el merge, otro en la app que
+fija su copia al commit nuevo de `main` (`git rev-parse origin/main`). Un
+cambio incompatible sigue "Esquemas futuros" (abajo).
 
 ## Fuentes de la v1
 
@@ -107,7 +129,7 @@ pipeline:
   se revisa una vez al año, en lugar de añadir una dependencia de XLSX.
   Si la EMT vuelve a publicar, se pasa a descarga.
 - **Las fechas declaradas no se cumplen** (vidrio "mensual" con fichero de
-  septiembre): el outcome 2 mide el retraso de Ecomad respecto al portal,
+  septiembre): el objetivo 2 mide el retraso de Ecomad respecto al portal,
   no la frescura del portal.
 - **El portal no bloquea los runners de GitHub**: comprobado en la 1.2 con
   `probe-sources.yml` (HTTP 200, el mismo fichero que en local).
@@ -115,21 +137,25 @@ pipeline:
 
 ## Por qué un repo aparte
 
-| | Repo público aparte (`ecomad-data`) | Carpeta `pipeline/` en este repo |
-| --- | --- | --- |
-| Cron y publicación | `schedule` y Pages corren en su rama por defecto, sin efectos sobre la app | `schedule` y `workflow_dispatch` solo corren desde `main`, la rama de producción: el pipeline no se prueba desde `developer` y cada arreglo urgente entra en `main`, donde `release-android.yml` lanza un AAB firmado (cerca de una hora) |
-| Coste (outcome 3) | Público: Actions y Pages gratis sin depender de ningún plan | Privado: Pages y los minutos dependen de GitHub Pro; si Pro caduca, Pages se despublica y la app se queda sin datos. Los releases ya gastan 60–90 min de la cuota cada uno |
-| Contratos Zod | Fuente en `ecomad-data`; la app guarda una copia fijada a un commit y un test valida el dataset incluido en la app contra ella | Uno solo |
-| Añadir una capa (outcome 4) | Dos PR: fuente y mapeo en `ecomad-data`; ficha en la app | Un PR |
-| Harness | Uno pequeño propio: Biome, tsc, `bun test`, CI | Hay que ampliar el actual: `bun check` solo mira `src/`, Jest no tiene proyectos y el CI no filtra por rutas |
-| Aislamiento | Total: sin secretos de la app cerca | El workflow de datos convive con el de release |
+**Decidido (Ignacio, 2026-11-27).** El pipeline podría vivir dentro del repo
+de la app; se separa por tres motivos:
 
-**Decidido (Ignacio, 2026-11-27): repo público `ecomad-data`.** El cron atado a `main` y la
-dependencia de un plan de pago pesan más que compartir los contratos sin
-copiarlos. Los datos son públicos, así que el repo puede serlo. La copia de
-los contratos se vigila con el test del dataset incluido: si el pipeline
-publica algo que la app no entiende, el CI de la app falla.
+- **Ciclo propio.** Un workflow programado (`schedule`) y GitHub Pages
+  funcionan desde la rama por defecto del repo. Aquí esa rama es la del
+  pipeline, así que el cron, los arreglos de una fuente y la publicación
+  van a su ritmo, sin pasar por el ciclo de versiones de la app ni lanzar
+  sus builds.
+- **Coste cero (objetivo 3).** En un repo público, Actions y Pages son
+  gratuitos sin depender de ningún plan de pago. Los datos son públicos,
+  así que el repo también puede serlo.
+- **Aislamiento.** Este repo no tiene secretos ni los necesita; los
+  secretos de firma y publicación de la app quedan en otro repo, lejos de
+  un workflow que descarga datos de terceros.
 
+El precio es que los contratos se comparten copiándolos (arriba, "Relación
+con la app"), y que añadir una capa son dos PR: fuente y mapeo aquí, ficha
+en la app. La app vigila la copia con un test del dataset que incluye: si
+el pipeline publica algo que no entiende, su CI falla.
 
 ## Dónde se publican los ficheros (1.5)
 
@@ -154,10 +180,10 @@ cambian como mucho a diario. El manifiesto y la guía de residuos usan la
 extensión `.json` (no `.geojson`) para que Pages los comprima. Las bases
 `.db` probablemente no se comprimen: vidrio pesa 1,27 MB sin gzip frente a
 317 KB con gzip. La 1.5 lo comprueba y, si es así, decide si se publican
-comprimidas y la app las descomprime. La URL base va en `app.config.ts`
-(`extra`), no en el código: si se pasa a Cloudflare Pages, cambia una URL. Un
+comprimidas y la app las descomprime. La URL base va en la configuración
+de la app, no en su código: si se pasa a Cloudflare Pages, cambia una URL. Un
 dominio propio haría el cambio invisible para las apps instaladas, pero
-cuesta dinero al año (outcome 3): por ahora no.
+cuesta dinero al año (objetivo 3): por ahora no.
 
 Descartados: Releases no es un CDN ni da control de caché, y jsDelivr sirve
 los datos desde commits del repo, con una caché que no se controla.
@@ -170,7 +196,8 @@ solo guarda una copia (arriba). La 1.5 publica además su JSON Schema
 configuración remota son de la app.
 
 **Lugar** (modelo unificado): un `Feature` de GeoJSON. Como se publica en
-SQLite (feature 1.0), el contrato define también la fila de `places` (abajo)
+SQLite (formato elegido en la 1.0 midiendo en un móvil de gama baja), el
+contrato define también la fila de `places` (abajo)
 y cómo se pasa de un `Feature` a esa fila y al revés. La app valida esa fila
 con Zod.
 
@@ -260,7 +287,7 @@ con los generados en local, y un cambio de Bun o de SQLite en el runner
 puede cambiar todos los hashes una vez (una descarga completa en las
 apps).
 
-**Esquemas futuros** (outcome 7):
+**Esquemas futuros** (objetivo 7):
 
 - La app valida primero el sobre (`schemaVersion` como número) y solo
   después el esquema de su versión: un manifiesto futuro se reconoce como
@@ -285,7 +312,7 @@ versión mínima de la app por plataforma. Se publica aunque fallen los datos
 llega o no valida, la app usa la última válida y, si no hay ninguna, los
 valores por defecto incluidos en la app.
 
-**Tabla de residuos** (búsqueda por residuo, outcome 6): `wasteGuide` en el
+**Tabla de residuos** (búsqueda por residuo, objetivo 6): `wasteGuide` en el
 manifiesto (`v1/waste-guide.<sha256>.json`, un objeto `{ items: [...] }`),
 con residuo, sinónimos y destinos (categoría de contenedor o punto
 limpio). Sale del dataset `300199-0-tipo-residuo`, al que el pipeline
@@ -310,7 +337,7 @@ lugar. Pasos de cada ejecución:
    conversión desde UTM ETRS89 (EPSG:25830) con `proj4`.
 4. **Validar** con Zod. Las filas que no validan se descartan y se cuentan;
    si se descarta más de un 2 % de una fuente, esa fuente falla.
-5. **Calidad** (outcome 7), **por fuente y categoría**, no por capa (si no,
+5. **Calidad** (objetivo 7), **por fuente y categoría**, no por capa (si no,
    perder los 16 puntos limpios fijos pasaría desapercibido entre miles de
    contenedores):
    - coordenadas dentro del término municipal (polígono de Madrid incluido
@@ -334,7 +361,7 @@ Si algo falla, la Action termina en error (GitHub avisa por correo) y abre
 o actualiza un issue con la etiqueta `datos`, aunque haya publicado la
 configuración y las categorías correctas.
 
-**Frescura** (outcome 2): cron dos veces al día (el de GitHub es de mejor
+**Frescura** (objetivo 2): cron dos veces al día (el de GitHub es de mejor
 esfuerzo y puede saltarse ejecuciones) y una comprobación diaria que falla
 si el `generatedAt` publicado tiene más de 36 h.
 

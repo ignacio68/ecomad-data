@@ -1,7 +1,6 @@
 # ecomad-data
 
-Data pipeline for [Ecomad](https://github.com/ignacio68/ecomad-app), a mobile
-app that finds recycling and sustainability services in Madrid. It downloads
+Data pipeline for Ecomad, a mobile app (in a private repository) that finds recycling and sustainability services in Madrid. It downloads
 open data from the Madrid City Council portal, validates and normalises it,
 and builds one SQLite database per category.
 

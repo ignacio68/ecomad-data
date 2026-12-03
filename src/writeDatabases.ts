@@ -9,8 +9,8 @@ import {
 } from '../contracts/validators/placeValidators'
 import type { CategoryDatabase } from './types/pipeline'
 
-// The places table of docs/architecture.md in ecomad-app, without indexes:
-// the app copies the rows into its own database.
+// One column per field of placeRowSchema, without indexes: the app copies
+// the rows into its own database.
 const SCHEMA = `
 CREATE TABLE places (
 	id TEXT PRIMARY KEY NOT NULL,

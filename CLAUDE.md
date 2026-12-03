@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-ecomad-data: pipeline de datos de
-[Ecomad](https://github.com/ignacio68/ecomad-app). Baja los datos abiertos de
+ecomad-data: pipeline de datos de Ecomad, una app móvil (repo privado) que
+localiza servicios ecológicos de Madrid. Baja los datos abiertos de
 datos.madrid.es, los valida con Zod y genera una base SQLite por categoría;
 en la 1.5 los publicará en GitHub Pages. También es la fuente de los
 contratos Zod que copia la app.

@@ -4,10 +4,9 @@ Una entrada por feature cerrada, con sus decisiones. La más reciente arriba.
 
 ## 1.2 — Repo ecomad-data y pipeline base (2026-12-03)
 
-Seguida desde ecomad-app: criterios en su `feature_list.json`, detalle en
-[impl_1.2.md](https://github.com/ignacio68/ecomad-app/blob/main/progress/impl_1.2.md)
-y revisiones en `progress/review_1.2.md` de ese repo. Issue
-ignacio68/ecomad-app#70.
+Seguida desde el repo de la app (privado), donde están sus criterios, el
+detalle de la implementación y las revisiones del `reviewer`. Esta entrada
+resume lo que importa a este repo. **Se completa al cerrar la feature.**
 
 - Repo público, MIT, `main` protegida (PR con `init.sh`, `gitleaks` y
   `bun audit`).
@@ -15,8 +14,9 @@ ignacio68/ecomad-app#70.
   `bun --bun`, sin Node. CI con actions por SHA, `contents: read` e
   instalación con `--ignore-scripts`.
 - Contratos movidos de la app a `contracts/`, separados en `constants/`,
-  `types/` y `validators/`. La app copia la carpeta entera, fijada a un
-  commit de `main`, y solo acepta imports de `zod` o de la propia copia.
+  `types/` y `validators/`. La app copia la carpeta entera y solo acepta
+  imports de `zod` o de la propia copia. Al cerrar, la copia se fija a un
+  commit de `main` (hoy está fijada a la cabeza de la rama de la feature).
 - Declaración de fuentes (`defineSource`) y fuente 300276 (contenedores):
   un lugar por `Código Situado` y tipo con `units`; manda la fila con el
   `Orden` más bajo si discrepan; distrito y barrio con sus códigos
@@ -30,9 +30,8 @@ ignacio68/ecomad-app#70.
   bloquea los runners (`probe-sources.yml`).
 - Repo autosuficiente: `CLAUDE.md`, `AGENTS.md`, `docs/`, skills
   (`add-source`, `typescript-data`, `write-tests`, `pre-pr`), subagentes
-  `implementer` y `reviewer`, `feature_list.json` y `progress/`. Las
-  secciones del pipeline de `docs/architecture.md` de la app se movieron
-  aquí.
+  `implementer` y `reviewer`, `feature_list.json` y `progress/`. La
+  documentación del pipeline, que estaba en la app, se movió aquí.
 - Pendiente para la 1.4: limpieza de textos (comillas escapadas dos veces
   en direcciones). Para la 1.5: tope de longitud del mensaje de error de la
   cabecera y que una base de una ejecución anterior no se publique si su
