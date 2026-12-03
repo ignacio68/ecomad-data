@@ -78,8 +78,8 @@ the 2 % limit of their source; a category with a repeated id or a drop of
 more than 20 % against the reference fails and gets no database; exact
 duplicates are merged and counted; rows of one place more than 100 m apart
 and distinct places at the same coordinates are reported as warnings;
-names and addresses lose quotes escaped twice, extra spaces and the space
-before a comma.
+names and addresses lose quotes escaped twice and extra spaces, and every
+comma gets no space before and one after.
 
 It exits with an error if any source or category fails.
 

@@ -261,13 +261,15 @@ en el commit 49fe34f (sesión principal).
 
 ## Cambios
 
-- `cleanText` (`src/places.ts`, `SPACE_BEFORE_COMMA` en
-  `src/constants/quality.ts`): `" ,"` y los espacios que sigan pasan a
-  `", "`, después de juntar espacios. Solo cuando hay un espacio delante:
-  una coma sin espacio detrás (`CALLE BARQUILLO,17`) no se toca. Tests con
-  los casos reales (300384 `PASEO ACACIAS ,22` y `PASEO PONTONES  ,19`,
-  900003 `MARIA SEVILLA DIAGO , CALLE…`), la coma sin espacio delante y la
-  coma final.
+- `cleanText` (`src/places.ts`, `COMMA_WITH_SPACES` en
+  `src/constants/quality.ts`): toda coma queda sin espacio delante y con
+  uno detrás (`\s*,\s*` → `", "`), después de juntar espacios; una coma
+  final queda sin espacio por el recorte. Tests con los casos reales
+  (300384 `PASEO ACACIAS ,22`, `PASEO PONTONES  ,19` y `CALLE
+  BARQUILLO,17`; 900003 `MARIA SEVILLA DIAGO , CALLE…` y `MONTES DE
+  BARBANZA,CALLE Nº9`; 204410 `AVENIDA QUINTA, 15` sin cambios) y la coma
+  final. La coma sin espacio detrás se añadió tras la duda de abajo
+  (criterio 6 cambiado en b3c718d).
 - `src/quality.ts`: una categoría sin lugares da `failed` siempre
   (`No places against <n> in the reference`, o `No places` sin
   referencia), también aceptada y con referencia 0. Tests nuevos.
@@ -281,13 +283,16 @@ en el commit 49fe34f (sesión principal).
 
 ## Verificación
 
-- `./init.sh` en verde: Biome, tsc, 450 tests y rutas de los docs.
+- `./init.sh` en verde: Biome, tsc, 452 tests y rutas de los docs.
 - `bun pipeline` con descarga real, salida 0, sin fallos de calidad. Las
   mismas cifras que en la ronda 1 (descartes, avisos, duplicados y lugares
-  por categoría). Mismos ids que la ronda 1 en todas las bases; cambian 60
-  direcciones más (58 de battery y 2 de glass, el espacio antes de la
-  coma), y no queda ninguna con espacio antes de una coma. En total, 374
-  textos limpiados frente a lo que publica la fuente.
+  por categoría). Mismos ids que en la ronda 1 en todas las bases
+  (comparadas id por id). Frente a la ronda 1 cambian 584 lugares más (60
+  por el espacio antes de la coma y 524 por la coma sin espacio detrás:
+  345 de battery, 177 de glass y 2 de clean_point). No queda ningún nombre
+  ni dirección con `""`, U+00A0, espacios dobles, espacio antes de una coma
+  ni coma sin espacio detrás. En total, 882 lugares con nombre o dirección
+  limpiados frente a lo que publica la fuente.
 
 ## Para la 1.5 (anotado, sin cambiar)
 
@@ -302,8 +307,7 @@ en el commit 49fe34f (sesión principal).
 
 ## Dudas para Ignacio
 
-- Comas sin espacio detrás y sin espacio delante (`CALLE BARQUILLO,17`):
-  579 direcciones reales (378 en 300384, 179 en 300232, 20 en 900003, 2 en
-  900026). La decisión habla del espacio antes de la coma y no las toco.
-  ¿Se les añade también el espacio (`CALLE BARQUILLO, 17`)? En los datos de
-  hoy no hay ninguna coma decimal (`\d,\d`) en nombres ni direcciones.
+- Resuelta: las comas sin espacio detrás (`CALLE BARQUILLO,17`) también lo
+  llevan (decisión de Ignacio, criterio 6 cambiado en b3c718d). En los
+  datos de hoy no hay ninguna coma decimal (`\d,\d`) en nombres ni
+  direcciones.

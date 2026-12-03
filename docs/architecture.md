@@ -382,8 +382,9 @@ lugar. Pasos de cada ejecución:
    contenedores). Desde la 1.4:
    - **Textos**: en nombre y dirección, las comillas escapadas dos veces
      (`""CANTINFLAS""` en 300276) quedan en una y los espacios sobrantes,
-     también los no separables (U+00A0), en uno; un espacio antes de una
-     coma pasa detrás (`PASEO ACACIAS ,22` → `PASEO ACACIAS, 22`); un
+     también los no separables (U+00A0), en uno; una coma queda sin
+     espacio delante y con uno detrás (`PASEO ACACIAS ,22` →
+     `PASEO ACACIAS, 22`, `CALLE BARQUILLO,17` → `CALLE BARQUILLO, 17`); un
      texto vacío queda nulo
      (`cleanText`, `src/places.ts`). No cambia los ids, que salen de
      `addressKey`.
