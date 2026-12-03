@@ -2,6 +2,37 @@
 
 Una entrada por feature cerrada, con sus decisiones. La más reciente arriba.
 
+## 1.4 — Reglas de calidad (2026-12-03)
+
+Aprobada por el `reviewer` en la segunda ronda (`progress/review_1.4.md`).
+
+- Calidad por fuente y categoría. Una categoría fallida no genera su base,
+  el resumen da la regla y las cifras y la ejecución sale con 1; las demás
+  se generan. Conservar la versión publicada es de la 1.5.
+- Término municipal: polígono real del dataset 300498 (KML convertido una
+  vez, sin simplificar, en `data/300498/`) y punto en polígono propio, sin
+  dependencias. Un lugar fuera se descarta y cuenta para el 2 % (decisión
+  de Ignacio). Hoy, ninguno fuera.
+- Un id repetido hace fallar la categoría (se prueba registrando la misma
+  fuente dos veces: no hay fichero roto posible). Un duplicado exacto
+  (categoría, coordenadas y dirección) deja un lugar, sin sumar `units`, y
+  no es un descarte: puede haber varios contenedores iguales en un sitio
+  (decisión de Ignacio).
+- Caída de más del 20 % frente a una referencia con formato de manifiesto
+  (`--reference`), aceptable por categoría con `--accept-drop`; una caída
+  a cero siempre falla.
+- Avisos: filas de un mismo lugar a más de 100 m (#5) y coordenadas
+  idénticas en lugares distintos. Los casos sospechosos del portal (dos
+  puntos limpios con coordenadas de otro distrito, Albufera 250) los
+  comprueba Ignacio a mano: #7.
+- Limpieza de nombre y dirección: `""` → `"`, espacios (también U+00A0)
+  colapsados y comas sin espacio delante y con uno detrás. No cambia ids.
+  Ojo: separaría una coma decimal; hoy no hay ninguna.
+- `MappedPlace.rowCount` pasa a `rowPositions` en las diez fuentes.
+- Para la 1.5: tope de tamaño de `--reference` si sale del manifiesto
+  publicado, base vieja en `out/` cuando una categoría falla y la clave del
+  duplicado exacto entre fuentes de la misma categoría.
+
 ## 1.3 — Resto de fuentes de la v1 (2026-12-03)
 
 Aprobada por el `reviewer` en la segunda ronda (`progress/review_1.3.md`).

@@ -57,7 +57,7 @@
 				"Ejecución real: bun pipeline con descarga real sin fallos de calidad; descartes por regla, avisos y lugares por categoría anotados en progress/impl_1.4.md. Documentación al día en docs/architecture.md y README.md",
 				"Cierre: revisión de seguridad con docs/security.md, skill pre-pr, ./init.sh en verde y veredicto del subagente reviewer en progress/review_1.4.md"
 			],
-			"status": "in_progress"
+			"status": "done"
 		}
 	]
 }
