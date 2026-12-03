@@ -1,0 +1,18 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"allowImportingTsExtensions": true,
+		"esModuleInterop": true,
+		"lib": ["ESNext"],
+		"module": "preserve",
+		"moduleDetection": "force",
+		"moduleResolution": "bundler",
+		"noEmit": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"target": "ESNext",
+		"types": ["bun"]
+	},
+	"include": ["**/*.ts"],
+	"exclude": ["node_modules", "out"]
+}

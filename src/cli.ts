@@ -1,0 +1,54 @@
+// bun pipeline [--out <dir>] [--file <sourceId>=<path>]... [--summary <path>]
+import { appendFileSync, mkdirSync } from 'node:fs'
+import { parseArgs } from 'node:util'
+import { download, sha256Hex, sourceModifiedAt } from './download.ts'
+import { type FetchedSource, runPipeline } from './pipeline.ts'
+import { SOURCES } from './sources/registry.ts'
+import type { Source } from './sources/types.ts'
+import { formatSummary } from './summary.ts'
+
+const { values } = parseArgs({
+	options: {
+		out: { type: 'string', default: 'out' },
+		file: { type: 'string', multiple: true, default: [] },
+		summary: { type: 'string' },
+	},
+})
+
+const localFiles = new Map(
+	values.file.map(entry => {
+		const separator = entry.indexOf('=')
+		if (separator < 1) throw new Error(`Invalid --file ${entry}`)
+		return [entry.slice(0, separator), entry.slice(separator + 1)]
+	}),
+)
+
+const fetchSource = async (source: Source): Promise<FetchedSource> => {
+	const localPath = localFiles.get(source.id)
+	if (localPath) {
+		const bytes = await Bun.file(localPath).bytes()
+		return {
+			httpStatus: null,
+			bytes,
+			sha256: sha256Hex(bytes),
+			sourceModifiedAt: null,
+		}
+	}
+	const result = await download(source.downloadUrl)
+	return {
+		httpStatus: result.status,
+		bytes: result.bytes,
+		sha256: result.sha256,
+		sourceModifiedAt: await sourceModifiedAt(
+			result.lastModified,
+			source.resourceShowUrl,
+		),
+	}
+}
+
+mkdirSync(values.out, { recursive: true })
+const result = await runPipeline(SOURCES, fetchSource, values.out)
+const summary = formatSummary(result)
+process.stdout.write(summary)
+if (values.summary) appendFileSync(values.summary, summary)
+if (result.failed) process.exit(1)
