@@ -57,17 +57,23 @@ const fetchSource = async (source: Source): Promise<FetchedSource> => {
 	}
 }
 
-const counts = values.reference
-	? referenceCounts(await Bun.file(values.reference).json())
-	: new Map<string, number>()
-const acceptDrop = new Set(values['accept-drop'])
-checkAcceptDrop(acceptDrop, counts)
+const readOptions = async () => {
+	const counts = values.reference
+		? referenceCounts(await Bun.file(values.reference).json())
+		: new Map<string, number>()
+	const acceptDrop = new Set(values['accept-drop'])
+	checkAcceptDrop(acceptDrop, counts)
+	return { referenceCounts: counts, acceptDrop }
+}
+
+// A wrong option is the caller's mistake: a message, not a stack trace.
+const options = await readOptions().catch((error: unknown) => {
+	console.error(error instanceof Error ? error.message : String(error))
+	process.exit(1)
+})
 
 mkdirSync(values.out, { recursive: true })
-const result = await runPipeline(SOURCES, fetchSource, values.out, {
-	referenceCounts: counts,
-	acceptDrop,
-})
+const result = await runPipeline(SOURCES, fetchSource, values.out, options)
 const summary = formatSummary(result)
 process.stdout.write(summary)
 if (values.summary) appendFileSync(values.summary, summary)

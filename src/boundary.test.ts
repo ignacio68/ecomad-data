@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import type { Position } from '../contracts/types/place'
-import { isInsideMadrid, isInsidePolygon } from './boundary'
+import { boundaryRings, isInsideMadrid, isInsidePolygon } from './boundary'
 
 const SQUARE: Position[] = [
 	[0, 0],
@@ -44,5 +44,22 @@ describe('isInsideMadrid', () => {
 		['a vertex of the boundary', [-3.644479259592966, 40.63809043318903], true],
 	] as const)('tells %s', (_, point, expected) => {
 		expect(isInsideMadrid([...point])).toBe(expected)
+	})
+})
+
+describe('boundaryRings', () => {
+	const feature = (ring: Position[]) => ({
+		type: 'Feature',
+		geometry: { type: 'Polygon', coordinates: [ring] },
+	})
+
+	it('reads the rings of a polygon', () => {
+		expect(boundaryRings(feature(SQUARE))).toEqual([SQUARE])
+	})
+
+	it('rejects a ring that is not closed', () => {
+		expect(() =>
+			boundaryRings(feature(SQUARE.slice(0, -1).concat([[0, 1]]))),
+		).toThrow('Ring is not closed')
 	})
 })

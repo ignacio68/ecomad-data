@@ -6,17 +6,34 @@ import { MADRID_BOUNDARY_PATH } from './constants/boundary'
 
 const positionSchema = z.tuple([z.number(), z.number()])
 
+const ringSchema = z
+	.array(positionSchema)
+	.min(4)
+	.refine(
+		ring => {
+			const [firstLng, firstLat] = ring[0]
+			const [lastLng, lastLat] = ring[ring.length - 1]
+			return firstLng === lastLng && firstLat === lastLat
+		},
+		{ message: 'Ring is not closed' },
+	)
+
 const boundarySchema = z.object({
 	type: z.literal('Feature'),
 	geometry: z.object({
 		type: z.literal('Polygon'),
-		coordinates: z.array(z.array(positionSchema).min(4)).min(1),
+		coordinates: z.array(ringSchema).min(1),
 	}),
 })
 
+export const boundaryRings = (input: unknown) =>
+	boundarySchema.parse(input).geometry.coordinates
+
 type Ring = readonly Position[]
 
-// A point on the segment from a to b, with exact arithmetic on its inputs.
+// A point on the segment from a to b. In floating point, a point within a
+// rounding error of an edge may be taken as on it or not; the even-odd count
+// still places it on one side.
 const isOnSegment = (
 	[x, y]: Position,
 	[ax, ay]: Position,
@@ -47,11 +64,11 @@ export const isInsidePolygon = (point: Position, rings: readonly Ring[]) => {
 	return inside
 }
 
-const MADRID_RINGS = boundarySchema.parse(
+const MADRID_RINGS = boundaryRings(
 	JSON.parse(
 		readFileSync(join(import.meta.dir, '..', MADRID_BOUNDARY_PATH), 'utf-8'),
 	),
-).geometry.coordinates
+)
 
 export const isInsideMadrid = (point: Position) =>
 	isInsidePolygon(point, MADRID_RINGS)
