@@ -20,10 +20,26 @@ describe('cleanText', () => {
 			'CALLE BAJA DE LA IGLESIA 25',
 		],
 		[
+			'a space before a comma (300384)',
+			'PASEO ACACIAS ,22',
+			'PASEO ACACIAS, 22',
+		],
+		[
 			'spaces before a comma (300384)',
 			'PASEO PONTONES  ,19',
-			'PASEO PONTONES ,19',
+			'PASEO PONTONES, 19',
 		],
+		[
+			'a space on each side of a comma (900003)',
+			'MARIA SEVILLA DIAGO , CALLE Nº24 - SUECIA',
+			'MARIA SEVILLA DIAGO, CALLE Nº24 - SUECIA',
+		],
+		[
+			'a comma without a space before (300384)',
+			'CALLE BARQUILLO,17',
+			'CALLE BARQUILLO,17',
+		],
+		['a space before a final comma', 'CALLE MAYOR ,', 'CALLE MAYOR,'],
 		[
 			'no-break spaces (300198)',
 			'Avenida de la Peseta, 59',
