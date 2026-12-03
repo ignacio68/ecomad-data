@@ -41,7 +41,7 @@ describe('glass300232', () => {
 				districtCode: '01',
 				neighborhoodCode: null,
 				source: '300232',
-				attributes: {},
+				attributes: { units: 1 },
 			},
 		})
 	})
@@ -61,6 +61,7 @@ describe('glass300232', () => {
 		]
 		const [mapped] = mapRows(rows)
 		expect(mapped.rowCount).toBe(2)
+		expect(mapped.place.properties.attributes).toEqual({ units: 2 })
 		expect(mapped.place.properties.address).toBe('A')
 		expect(mapRows([...rows].reverse())).toEqual(mapRows(rows))
 	})

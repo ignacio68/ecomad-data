@@ -75,6 +75,12 @@ export const fixedOpeningHours = (text: string) => {
 	const hours = ruleText(text).match(SCHEDULE_RULE)?.slice(1)
 	if (!hours || hours.some(hour => Number(hour) > MAX_HOUR)) return null
 	const [weekStart, weekEnd, sundayStart, sundayEnd, eveStart, eveEnd] = hours
+	const ranges = [
+		[weekStart, weekEnd],
+		[sundayStart, sundayEnd],
+		[eveStart, eveEnd],
+	]
+	if (ranges.some(([start, end]) => Number(start) >= Number(end))) return null
 	return [
 		`Mo-Sa ${range(weekStart, weekEnd)}`,
 		`Su,PH ${range(sundayStart, sundayEnd)}`,

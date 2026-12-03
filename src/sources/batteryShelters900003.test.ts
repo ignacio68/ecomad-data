@@ -55,7 +55,7 @@ describe('batteryShelters900003', () => {
 				districtCode: '03',
 				neighborhoodCode: null,
 				source: '900003',
-				attributes: {},
+				attributes: { units: 1 },
 			},
 		})
 	})
@@ -74,6 +74,7 @@ describe('batteryShelters900003', () => {
 		]
 		const [mapped] = mapRows(rows)
 		expect(mapped.rowCount).toBe(2)
+		expect(mapped.place.properties.attributes).toEqual({ units: 2 })
 		expect(mapped.place.properties.address).toBe(
 			'CIUDAD DE BARCELONA, AV Nº 222',
 		)

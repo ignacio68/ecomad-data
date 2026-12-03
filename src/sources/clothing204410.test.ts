@@ -48,7 +48,7 @@ describe('clothing204410', () => {
 				districtCode: '10',
 				neighborhoodCode: '107',
 				source: '204410',
-				attributes: {},
+				attributes: { units: 1 },
 			},
 		})
 	})
@@ -77,6 +77,7 @@ describe('clothing204410', () => {
 		it('builds one place located by the lowest latitude and longitude', () => {
 			const [shared, other] = mapRows(rows)
 			expect(shared.rowCount).toBe(3)
+			expect(shared.place.properties.attributes).toEqual({ units: 3 })
 			expect(shared.place.geometry.coordinates).toEqual([-3.65, 40.388])
 			expect(other.place.id).toBe('204410:CALLE-MAYOR-1:clothing')
 		})

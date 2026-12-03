@@ -207,12 +207,19 @@ describe.each(CASES)('pipeline with the $source.id reference file', ({
 		expect(databases.map(db => [db.category, db.count])).toEqual([
 			[category, places],
 		])
-		const ids = readRows(databases[0].path).map(row => {
+		const placeRows = readRows(databases[0].path)
+		const ids = placeRows.map(row => {
 			expect(row.category).toBe(category)
 			expect(row.id.startsWith(`${source.id}:`)).toBe(true)
 			return row.id
 		})
 		expect(ids).toEqual(ids.toSorted())
+		if (category !== 'clean_point') {
+			const units = placeRows.map(row => JSON.parse(row.attributes).units)
+			expect(units.reduce((sum, count) => sum + count, 0)).toBe(
+				rows - invalidRows,
+			)
+		}
 	})
 
 	it('gives the same bytes with the rows in another order', async () => {

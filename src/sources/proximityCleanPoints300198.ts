@@ -21,9 +21,10 @@ export const OPENING_HOURS_BY_TEXT: Readonly<Record<string, string>> = {
 	'Lunes a domingo de 9:00 a 22:00.': 'Mo-Su 09:00-22:00',
 	'Lunes a domingo de 9:30 a 14:00 y de 16:00 a 20:30.':
 		'Mo-Su 09:30-14:00,16:00-20:30',
-	// No days given: every day, the same hours in winter and summer.
+	// Assumption accepted by Ignacio: no days given, so every day, with the
+	// same hours in winter and summer.
 	'Invierno de 9:00 a 21:00. Verano de 9:00 a 21:00.': 'Mo-Su 09:00-21:00',
-	// No days given: every day.
+	// Assumption accepted by Ignacio: no days given, so every day.
 	'de 7:00 a 24:00 horas.': 'Mo-Su 07:00-24:00',
 	'Lunes a sábado de 9:00 a 21:00. Agosto cerrado.':
 		'Mo-Sa 09:00-21:00; Aug off',
@@ -75,10 +76,13 @@ export const OPENING_HOURS_BY_TEXT: Readonly<Record<string, string>> = {
 		'Mo-Th 09:30-13:30,16:30-19:30; Fr 09:30-13:30; Jul Mo-Fr 09:00-14:00',
 	'Lunes a viernes de 9:30 a 14:00 y de 15:30 a 20:00. Del 15 de junio al 15 de septiembre de lunes a viernes de 8:30 a 20:00. Cerrado festivos y los días 24 y 31 de diciembre.':
 		'Mo-Fr 09:30-14:00,15:30-20:00; Jun 15-Sep 15 Mo-Fr 08:30-20:00; PH off; Dec 24,Dec 31 off',
+	// Interpretation accepted by Ignacio: a holiday on a Sunday is closed.
 	'Lunes a viernes de 8:30 a 21:00. Sábados y festivos de 9:00 a 14:00. Cerrado domingos, días 24, 25 y 31 de diciembre, 1 de enero y 1 de mayo.':
 		'Mo-Fr 08:30-21:00; Sa,PH 09:00-14:00; Su off; Dec 24,Dec 25,Dec 31,Jan 01,May 01 off',
 	'Lunes a viernes de 8:45 a 20:30. Sábados, domingos y festivos de 8:45 a 14:30. Cerrado agosto y los días 24, 25 y 31 de diciembre, 1 de enero y 1 de mayo.':
 		'Mo-Fr 08:45-20:30; Sa,Su,PH 08:45-14:30; Aug off; Dec 24,Dec 25,Dec 31,Jan 01,May 01 off',
+	// Interpretation accepted by Ignacio: every holiday of the year is closed,
+	// not only those of August.
 	'Lunes a domingo de 9:00 a 20:30. Cerrado festivos y fines de semana del mes agosto. Cerrado días 24, 25 y 31 de diciembre, 1 de enero y 1 de mayo.':
 		'Mo-Su 09:00-20:30; PH off; Aug Sa,Su off; Dec 24,Dec 25,Dec 31,Jan 01,May 01 off',
 	'Lunes a viernes de 9:00 a 21:00. Cerrado sábados, domingos y festivos. Cerrado agosto y durante los días 24, 25 y 31 de diciembre, 1 de enero y 1 de mayo.':

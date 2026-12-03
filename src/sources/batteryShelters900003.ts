@@ -54,7 +54,7 @@ const toPlace = (stop: string, rows: [Row, ...Row[]]): MappedPlace => {
 			address: textOrNull(first.Direccion_completa),
 			districtCode: districtCodeOfNumber(first.COD_DIS),
 			neighborhoodCode: null,
-			attributes: {},
+			attributes: { units: rows.length },
 		}),
 	}
 }

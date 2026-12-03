@@ -142,6 +142,10 @@ describe('fixedCleanPoints200284', () => {
 		it.each([
 			['another text', 'De lunes a viernes de 8 a 20 horas.'],
 			['an hour after 24', SCHEDULE.replace('de 8 a 20', 'de 8 a 25')],
+			[
+				'a range that ends before it starts',
+				SCHEDULE.replace('de 8 a 20', 'de 20 a 8'),
+			],
 			['an empty text', ''],
 		])('is null for %s', (_, text) => {
 			expect(fixedOpeningHours(text)).toBeNull()

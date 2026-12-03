@@ -55,7 +55,7 @@ describe('oil300196', () => {
 				districtCode: '20',
 				neighborhoodCode: null,
 				source: '300196',
-				attributes: {},
+				attributes: { units: 1 },
 			},
 		})
 	})
@@ -67,6 +67,7 @@ describe('oil300196', () => {
 		]
 		const [mapped] = mapRows(rows)
 		expect(mapped.rowCount).toBe(2)
+		expect(mapped.place.properties.attributes).toEqual({ units: 2 })
 		expect(mapped.place.geometry.coordinates).toEqual([-3.62, 40.43])
 		expect(mapRows([...rows].reverse())).toEqual(mapRows(rows))
 	})
