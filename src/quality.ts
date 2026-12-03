@@ -72,13 +72,20 @@ const dropCheck = (
 	referenceCount: number | null,
 	accepted: boolean,
 ): DropCheck => {
+	// An empty category always fails, whatever the reference or the options.
+	if (count === 0) return 'failed'
 	if (referenceCount === null) return 'none'
 	if (count >= referenceCount * (1 - MAX_CATEGORY_DROP_RATIO)) return 'ok'
 	return accepted ? 'accepted' : 'failed'
 }
 
-const dropPercent = (count: number, referenceCount: number) =>
-	(((referenceCount - count) / referenceCount) * 100).toFixed(1)
+// Without a reference, a category only fails when it is empty.
+const dropError = (count: number, referenceCount: number | null) => {
+	if (referenceCount === null) return 'No places'
+	if (count === 0) return `No places against ${referenceCount} in the reference`
+	const percent = ((referenceCount - count) / referenceCount) * 100
+	return `${count} places against ${referenceCount} in the reference, a drop of ${percent.toFixed(1)} % (more than ${MAX_CATEGORY_DROP_RATIO * 100} %)`
+}
 
 const checkCategory = (
 	category: string,
@@ -93,11 +100,7 @@ const checkCategory = (
 		...(repeated.length > 0
 			? [`${repeated.length} repeated ids (first: ${repeated[0]})`]
 			: []),
-		...(drop === 'failed' && referenceCount !== null
-			? [
-					`${kept.length} places against ${referenceCount} in the reference, a drop of ${dropPercent(kept.length, referenceCount)} % (more than ${MAX_CATEGORY_DROP_RATIO * 100} %)`,
-				]
-			: []),
+		...(drop === 'failed' ? [dropError(kept.length, referenceCount)] : []),
 	]
 	return {
 		category,

@@ -195,6 +195,15 @@ describe('checkCategories', () => {
 			])
 		})
 
+		it('fails an empty category even with a reference of 0', () => {
+			const [oil] = checkCategories([], withReference([['oil', 0]], ['oil']))
+			expect(oil).toMatchObject({
+				count: 0,
+				dropCheck: 'failed',
+				error: 'No places against 0 in the reference',
+			})
+		})
+
 		it('compares the places left after removing exact duplicates', () => {
 			const [glass] = checkCategories(
 				[...places(7), place('test:dup', { coordinates: [-3.7, 40.4] })],
@@ -207,17 +216,16 @@ describe('checkCategories', () => {
 			})
 		})
 
-		it('fails a category of the reference with no places', () => {
-			const result = checkCategories(places(3), withReference([['oil', 4]]))
+		it('fails a category of the reference with no places, also when accepted', () => {
+			const result = checkCategories(
+				places(3),
+				withReference([['oil', 4]], ['oil']),
+			)
 			expect(
 				result.map(({ category, count, error }) => [category, count, error]),
 			).toEqual([
 				['glass', 3, null],
-				[
-					'oil',
-					0,
-					'0 places against 4 in the reference, a drop of 100.0 % (more than 20 %)',
-				],
+				['oil', 0, 'No places against 4 in the reference'],
 			])
 		})
 	})
