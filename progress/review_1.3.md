@@ -1,7 +1,7 @@
 # Revisión 1.3 — Resto de fuentes de la v1
 
-**Veredicto:** CAMBIOS NECESARIOS
-**Fecha:** 2026-12-03  **Rama:** feature/1.3-v1_sources  **Commit:** 498807b (código revisado en 1a5f4de; 498807b solo cambia `feature_list.json`)
+**Veredicto:** APROBADA (ronda 2; la ronda 1 pidió cambios)
+**Fecha:** 2026-12-03  **Rama:** feature/1.3-v1_sources  **Commit:** fc2b0f4 (ronda 2); ronda 1: 498807b (código revisado en 1a5f4de; 498807b solo cambia `feature_list.json`)
 
 Durante la revisión entró el commit 498807b (`docs: update feature 1.3
 criteria`): los criterios 2, 5 y 6 llevan `[cambiado el 2026-12-03 … Decisión
@@ -103,3 +103,55 @@ files, `contracts/` sin tocar.
    falta en lugar de ser nulo, marcado como cambio, si Ignacio lo acepta.
 4. Repetir `./init.sh` y `bun pipeline` real y actualizar los números del
    impl si cambian.
+
+---
+
+# Ronda 2
+
+**Veredicto:** APROBADA
+**Fecha:** 2026-12-03  **Rama:** feature/1.3-v1_sources  **Commit:** fc2b0f4
+
+Revisados los commits e538377 (criterios), d4a7b2d (código) y fc2b0f4
+(notas) contra los criterios vigentes de `feature_list.json`. Lo que no
+cambia desde la ronda 1 (tablas de arriba) sigue siendo válido: el diff
+`1a5f4de..HEAD` solo toca `attributes` de cinco fuentes, la regla de
+200284, comentarios de la tabla de 300198, tests y docs.
+
+## Criterios de aceptación (los que estaban abiertos)
+
+| # | Criterio | Cumplido | Evidencia |
+| --- | --- | --- | --- |
+| 2 | `units` en ropa, vidrio con publicidad, aceite y pilas | Sí | `attributes: { units: rows.length }` en 204410, 300232, 300196, 300384 y 900003. Ejecución real propia: ningún lugar sin `units` y la suma por fuente es igual a las filas válidas (204410 570 en 567 lugares, máx. 3; 300196 122 en 120, máx. 3; 300384 400; 900003 1.492 en 1.491, máx. 2; 300232 189). Los puntos limpios no llevan `units`. Tests en cada fuente (1 y grupo) y en `src/sourcesReference.test.ts` (suma = filas válidas) |
+| 6 | Horarios [cambiado el 2026-12-03] | Sí | El criterio ya dice que la clave se omite. Las dos suposiciones (`proximityCleanPoints300198.ts:24-28`) y las dos interpretaciones (`:79` y `:84-85`) están anotadas en la tabla, junto a su entrada. Los valores de la tabla no cambian. 504 puntos limpios, 0 sin `openingHours`, 0 avisos |
+| 10 | Documentación | Sí | `docs/architecture.md`: "Atributos de los lugares de la 1.3" describe `units`; la skill `add-source` ya lo pedía en los tests |
+| 11 | Cierre | Sí | `./init.sh` en verde (387 tests). `bun pipeline` real, salida 0, diez fuentes `ok`, mismos recuentos que la ronda 1 |
+
+Cambios pedidos en la ronda 1: 1 (units) hecho; 2 (interpretaciones)
+anotadas y aceptadas por Ignacio en el criterio; 3 (clave ausente)
+reflejado en el criterio 6; 4 (repetir verificación) hecho y comprobado.
+Además, `fixedOpeningHours` rechaza ya una franja que no termina después
+de empezar (`fixedCleanPoints200284.ts:78-83`), con test.
+
+## Seguridad (docs/security.md)
+
+Sin hallazgos. El diff de la ronda no toca red, lectura de ficheros, SQL,
+resumen, contratos, dependencias ni workflows; `units` es un entero
+calculado (`rows.length`), no texto de la fuente.
+
+## Otros hallazgos
+
+Ninguno nuevo. Siguen anotados de la ronda 1, sin bloquear:
+
+- Albufera 250 (204410): ahora un lugar con `units: 3` en una posición,
+  con las filas a hasta 646 m. Pendiente de decisión de Ignacio.
+- Festivos no mencionados en un texto: sin `PH`, vale el horario del día.
+- Ids por dirección frágiles ante un cambio de redacción del portal
+  (900026 sobre todo); coordenadas idénticas en lugares distintos (1.4).
+- La validación con la librería `opening_hours` sigue sin repetirse por mi
+  parte (el entorno no dejó ejecutarla); los valores no han cambiado.
+- `progress/impl_1.3.md` conserva en "Pasada pre-PR" el dato de la ronda 1
+  (386 tests); la sección "Ronda 2" tiene el vigente.
+
+## Cambios necesarios
+
+Ninguno.
