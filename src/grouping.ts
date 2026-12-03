@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 type SortKey = readonly (number | string)[]
 
 export const groupBy = <T>(items: readonly T[], keyOf: (item: T) => string) => {
@@ -38,3 +40,10 @@ export const addressKey = (address: string) =>
 		.toUpperCase()
 		.replace(/[^A-Z0-9]+/g, '-')
 		.replace(/^-|-$/g, '')
+
+// Address column of a source whose ids come from the address.
+export const keyedAddressSchema = z
+	.string()
+	.refine(address => addressKey(address) !== '', {
+		message: 'Address without letters or digits',
+	})
