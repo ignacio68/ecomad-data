@@ -38,6 +38,26 @@
 				"Cierre: revisión de seguridad con docs/security.md, skill pre-pr, ./init.sh en verde y veredicto del subagente reviewer en progress/review_1.3.md. Fuera de la 1.3: reglas de calidad (1.4), publicación (1.5), tabla de residuos (1.16) y fichas de la app"
 			],
 			"status": "done"
+		},
+		{
+			"id": "1.4",
+			"name": "quality_rules",
+			"title": "Reglas de calidad",
+			"description": "Reglas de calidad por fuente y categoría (docs/architecture.md, \"Pasos del pipeline\", paso 5), con ficheros rotos a propósito. Issue ignacio68/ecomad-app#72. Criterios acordados con Ignacio el 2026-12-03.",
+			"depends_on": ["1.3"],
+			"outcomes": ["7"],
+			"acceptance": [
+				"Por fuente y categoría: las reglas se evalúan para cada fuente y cada categoría por separado. Una categoría que falla no genera su base en out/, el resumen dice qué regla y con qué cifras, y la ejecución termina con salida distinta de 0; las demás categorías se generan igual. Conservar la última versión publicada es de la 1.5",
+				"Término municipal: polígono real del dataset 300498-0-termino-municipal-madrid, convertido una vez a GeoJSON fuera del repo y sin dependencias, guardado en el repo con README (origen, fecha, sha256 del original, atribución CC BY 4.0). Comprobación de punto en polígono con una función propia, sin dependencias, con tests (dentro, fuera, borde y huecos si el polígono los tiene). Un lugar fuera se descarta y cuenta para el tope del 2 % de su fuente [decisión de Ignacio: descartar el lugar, no fallar la categoría]",
+				"Ids y duplicados: un id repetido dentro de una categoría hace fallar la categoría (fallo de mapeo). Un duplicado exacto (misma categoría, coordenadas y dirección con id distinto) deja un solo lugar, con regla determinista, y el sobrante cuenta como descarte para el tope del 2 % [decisión de Ignacio]",
+				"Caída máxima del 20 %: si el número de lugares de una categoría cae más de un 20 % respecto a una referencia con el formato del manifiesto (contracts/, datasets[].count), la categoría falla. La referencia se pasa al pipeline por CLI; sin referencia o sin la categoría en ella, es primera publicación y no se compara. Una caída legítima se acepta con un parámetro explícito por categoría que queda anotado en el resumen. Conectarlo con el manifiesto publicado es de la 1.5",
+				"Avisos (no descartan ni fallan): filas agrupadas en un mismo lugar a más de 100 m entre sí (ignacio68/ecomad-data#5, Albufera 250 en 204410) y lugares distintos de la misma categoría con coordenadas idénticas. Salen en el resumen, escapados",
+				"Limpieza de textos (pendiente de la 1.2): comillas escapadas dos veces y espacios sobrantes (también no separables) en nombre y dirección, con tests sobre los casos reales",
+				"Ficheros rotos a propósito con sus tests: coordenadas fuera del término municipal, ids repetidos, duplicados exactos y una caída del 30 % en una categoría frente a una referencia; cada caso da el resultado esperado (descarte, fallo o aceptación con el parámetro)",
+				"Ejecución real: bun pipeline con descarga real sin fallos de calidad; descartes por regla, avisos y lugares por categoría anotados en progress/impl_1.4.md. Documentación al día en docs/architecture.md y README.md",
+				"Cierre: revisión de seguridad con docs/security.md, skill pre-pr, ./init.sh en verde y veredicto del subagente reviewer en progress/review_1.4.md"
+			],
+			"status": "in_progress"
 		}
 	]
 }
