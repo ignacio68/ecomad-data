@@ -77,3 +77,59 @@ cambios), secretos (nada en fixtures ni en `data/300498/`).
    registrada dos veces, porque ninguna fuente puede repetir un id desde el
    CSV"), marcado con `[cambiado el 2026-12-03: motivo]`. Lo edita la
    sesión principal si Ignacio lo confirma; no hay código que cambiar.
+
+# Ronda 2
+
+**Veredicto:** APROBADA
+**Fecha:** 2026-12-03  **Rama:** feature/1.4-quality_rules  **Commit:** bc74a22
+
+Revisado el diff `3858260..bc74a22` contra los criterios vigentes
+(cambiados en 49fe34f y b3c718d, los tres con su marca `[cambiado el
+2026-12-03: …]`). El cambio pedido en la ronda 1 está resuelto: el criterio
+7 ya dice que los ids repetidos se prueban registrando la fuente dos veces.
+
+## Criterios de aceptación
+
+| # | Criterio | Cumplido | Evidencia |
+| --- | --- | --- | --- |
+| 1 | Por fuente y categoría; categoría fallida | Sí | Sin cambios de comportamiento. Repetido por CLI con `--reference fixtures/300276/reference-manifest.json`: salida 1, sin `packaging.db`, las otras ocho bases escritas y la fila con regla y cifras |
+| 2 | Término municipal | Sí | Sin cambios en el polígono ni en `isInsidePolygon`. Nuevo: `boundaryRings` rechaza un anillo abierto (probado por mi cuenta y con test); el comentario de `isOnSegment` ya no habla de aritmética exacta |
+| 3 | Ids y duplicados | Sí | Sin cambios. Ejecución real: 1 duplicado exacto en glass y 1 en paper, 0 ids repetidos, descartes sin cambios |
+| 4 | Caída del 20 %; una caída a cero siempre falla [cambiado] | Sí | `dropCheck` devuelve `failed` con `count === 0` antes de mirar referencia o aceptación. Probado por mi cuenta: categoría de la referencia sin lugares y con `--accept-drop` → `failed`, `No places against 4 in the reference`; referencia con `count: 0` → `failed`. Tests nuevos en `src/quality.test.ts`. El 30 % aceptado sigue dando `accepted` |
+| 5 | Avisos | Sí | Ejecución real: el aviso de Albufera 250 (644 m) y los cinco de coordenadas repetidas, escapados. Quedan como aviso (ignacio68/ecomad-data#7) |
+| 6 | Limpieza de textos, con la coma [cambiado] | Sí | `cleanText`: `\s*,\s*` → `, ` tras juntar espacios. `PASEO ACACIAS ,22` → `PASEO ACACIAS, 22` y `CALLE BARQUILLO,17` → `CALLE BARQUILLO, 17`, con tests sobre casos reales de 300384, 900003 y 204410. En las nueve bases de la ejecución real no queda ningún nombre ni dirección con espacio antes de una coma, coma sin espacio detrás, `""`, U+00A0 ni espacios dobles, y `cleanText` es idempotente sobre todos ellos |
+| 7 | Ficheros rotos; ids repetidos con la fuente registrada dos veces [cambiado] | Sí | Los tres ficheros de la ronda 1 y el test `fails every category when two sources give the same ids` (`src/pipeline.test.ts`) |
+| 8 | Ejecución real y docs | Sí | `bun pipeline --out <tmp>` en primer plano: salida 0, diez fuentes `ok`, 0 fuera del término, descartes 1 en 300232 y 1 en 300384, mismos lugares por categoría que en la ronda 1. `docs/architecture.md` y `README.md` recogen la coma y la categoría vacía; cifras de la ronda 2 en `progress/impl_1.4.md` |
+| 9 | Cierre | Sí | `./init.sh` en verde (Biome, tsc, 452 tests, rutas de los docs). `bun audit` sin vulnerabilidades. Árbol de trabajo limpio |
+
+**Los ids no cambian por la limpieza.** Comparadas las bases de mi
+ejecución de la ronda 1 con las de la ronda 2, lugar por lugar: 38.170
+lugares en las dos, 0 ids solo en una de ellas. Solo cambia la columna
+`address` (584 lugares, la cifra del impl); ninguna otra columna. En los
+584, la dirección de antes y la de ahora son iguales si se quitan los
+espacios alrededor de las comas: la regla nueva no toca nada más.
+
+## Seguridad (docs/security.md)
+
+Sin hallazgos nuevos. Revisado el diff de la ronda: los mensajes de error
+nuevos de categoría (`No places…`) solo llevan números y pasan por `cell`;
+los errores de `--reference` y `--accept-drop` van a stderr con su mensaje
+y salida 1, sin traza y antes de descargar (JSON roto, fichero inexistente
+y categoría mal escrita, comprobados); sin red, SQL, contratos,
+dependencias ni workflows nuevos. Los dos bajos de la ronda 1 (tope de
+tamaño de `--reference` y base vieja en `out/`) siguen anotados para la
+1.5 en `progress/impl_1.4.md`.
+
+## Otros hallazgos
+
+- **Bajo.** La regla de la coma también separa una coma decimal
+  (`Km 7,5` → `Km 7, 5`) y una coma doble (`A,,B` → `A, , B`). En los
+  datos de hoy no hay ninguna coma entre dígitos en nombres ni direcciones
+  (comprobado en las bases de la ronda 1). Si una fuente nueva trae
+  decimales en un nombre, habrá que afinarla.
+- La clave del duplicado exacto entre fuentes sigue como en la ronda 1,
+  anotada para la 1.5.
+
+## Cambios necesarios
+
+Ninguno.
