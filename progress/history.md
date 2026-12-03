@@ -5,8 +5,9 @@ Una entrada por feature cerrada, con sus decisiones. La más reciente arriba.
 ## 1.2 — Repo ecomad-data y pipeline base (2026-12-03)
 
 Seguida desde el repo de la app (privado), donde están sus criterios, el
-detalle de la implementación y las revisiones del `reviewer`. Esta entrada
-resume lo que importa a este repo. **Se completa al cerrar la feature.**
+detalle de la implementación y las revisiones del `reviewer` (aprobada en
+la sexta ronda). Esta entrada resume lo que importa a este repo. Las
+features del pipeline se siguen aquí desde la 1.3.
 
 - Repo público, MIT, `main` protegida (PR con `init.sh`, `gitleaks` y
   `bun audit`).
@@ -15,8 +16,8 @@ resume lo que importa a este repo. **Se completa al cerrar la feature.**
   instalación con `--ignore-scripts`.
 - Contratos movidos de la app a `contracts/`, separados en `constants/`,
   `types/` y `validators/`. La app copia la carpeta entera y solo acepta
-  imports de `zod` o de la propia copia. Al cerrar, la copia se fija a un
-  commit de `main` (hoy está fijada a la cabeza de la rama de la feature).
+  imports de `zod` o de la propia copia, fijada siempre a un commit de
+  `main` (`git rev-parse origin/main`).
 - Declaración de fuentes (`defineSource`) y fuente 300276 (contenedores):
   un lugar por `Código Situado` y tipo con `units`; manda la fila con el
   `Orden` más bajo si discrepan; distrito y barrio con sus códigos
