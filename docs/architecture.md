@@ -41,7 +41,8 @@ al pipeline.
 | --- | --- |
 | 1.2 (seguida desde el repo de la app) | Harness, contratos, declaración de fuentes, descarga, parseo, mapeo y validación de la 300276 y una base por categoría en `out/`. Nada se publica |
 | 1.3 | Las otras nueve fuentes de la v1 (ropa, vidrio con publicidad, aceite, pilas en mupis y en marquesinas y los cuatro tipos de punto limpio) y los horarios estructurados de los puntos limpios. Nada se publica |
-| 1.4 en adelante | Calidad (1.4), publicación en Pages, manifiesto y cron (1.5). Se siguen en `feature_list.json` y `progress/` de este repo |
+| 1.4 | Reglas de calidad por fuente y categoría (paso 5 de "Pasos del pipeline"): término municipal, ids y duplicados, caída frente a una referencia, avisos y limpieza de textos. Nada se publica |
+| 1.5 en adelante | Publicación en Pages, manifiesto y cron (1.5). Se siguen en `feature_list.json` y `progress/` de este repo |
 
 ## Estructura
 
@@ -54,7 +55,10 @@ src/
 ├── cli.ts          # bun pipeline
 ├── download.ts     # HTTPS con lista de hosts, timeout, tope y reintentos
 ├── parse.ts        # Decodificación estricta y CSV
-├── buildPlaces.ts  # Esquema crudo → mapeo → contrato de lugar; descartes y umbral
+├── buildPlaces.ts  # Esquema crudo → mapeo → textos limpios → contrato de lugar → término municipal; descartes y umbral
+├── boundary.ts     # Punto en polígono y término municipal de Madrid
+├── quality.ts      # Reglas por categoría: ids, duplicados exactos, coordenadas repetidas y caída
+├── reference.ts    # Recuentos por categoría de un manifiesto de referencia
 ├── writeDatabases.ts  # Una base SQLite por categoría, determinista
 ├── pipeline.ts     # Orquesta las fuentes y el informe
 ├── summary.ts      # Resumen en markdown, con el texto escapado
@@ -67,7 +71,7 @@ src/
 ├── constants/      # Límites, patrones, URLs y tablas
 └── types/          # Tipos escritos a mano
 fixtures/<fuente>/  # Recortes reales y copias rotas a propósito
-data/<fuente>/      # Copia incluida de una fuente que no se descarga (900003)
+data/<fuente>/      # Copia incluida de una fuente que no se descarga (900003) y término municipal (300498)
 ```
 
 Dónde va cada cosa (constantes, tipos, tests): [conventions.md](conventions.md).
@@ -375,14 +379,47 @@ lugar. Pasos de cada ejecución:
    si se descarta más de un 2 % de una fuente, esa fuente falla.
 5. **Calidad** (objetivo 7), **por fuente y categoría**, no por capa (si no,
    perder los 16 puntos limpios fijos pasaría desapercibido entre miles de
-   contenedores):
-   - coordenadas dentro del término municipal (polígono de Madrid incluido
-     en el repo);
-   - ids únicos y sin duplicados exactos (mismo id, o misma categoría,
-     coordenadas y dirección);
-   - ninguna categoría cae más de un 20 % respecto a la última publicación.
-     La primera publicación no tiene referencia; una caída legítima se
-     acepta lanzando el workflow a mano con una entrada que lo autoriza.
+   contenedores). Desde la 1.4:
+   - **Textos**: en nombre y dirección, las comillas escapadas dos veces
+     (`""CANTINFLAS""` en 300276) quedan en una y los espacios sobrantes,
+     también los no separables (U+00A0), en uno; un texto vacío queda nulo
+     (`cleanText`, `src/places.ts`). No cambia los ids, que salen de
+     `addressKey`.
+   - **Término municipal**, por fuente: un lugar fuera del polígono real de
+     Madrid (dataset 300498, copia en `data/300498/` con su README) se
+     descarta y sus filas cuentan para el tope del 2 % de su fuente
+     (columna "Outside Madrid" del resumen). Un punto en el borde está
+     dentro. Comprobado el 2026-12-03: los 38.172 lugares reales caen
+     dentro.
+   - **Filas lejanas**, por fuente: si las filas agrupadas en un lugar están
+     a más de 100 m entre sí, el resumen avisa en "Warnings"
+     (ignacio68/ecomad-data#5). No descarta ni falla.
+   - **Ids repetidos**, por categoría: un id repetido es un fallo de mapeo y
+     la categoría falla.
+   - **Duplicados exactos**, por categoría: lugares con la misma categoría,
+     coordenadas y dirección e id distinto quedan en uno, el de id menor
+     (orden por unidades de código). No es un error ni un descarte (puede
+     haber varios contenedores iguales en el mismo sitio): el resumen solo
+     da el recuento ("Exact duplicates").
+   - **Coordenadas repetidas**, por categoría: lugares distintos con las
+     mismas coordenadas salen en "Category warnings". No descartan ni
+     fallan.
+   - **Caída máxima del 20 %**, por categoría, frente a una referencia con
+     el formato del manifiesto (`datasets[].count`), que se pasa con
+     `--reference <manifest.json>` y se valida con `parseManifest`. Sin
+     referencia, o sin la categoría en ella, es la primera publicación y no
+     se compara (`none`). Una categoría de la referencia sin lugares cae un
+     100 %. Una caída legítima se acepta con `--accept-drop <categoría>`
+     (una vez por categoría; tiene que estar en la referencia) y el
+     resumen la marca `accepted`. Desde la 1.5 la referencia será el
+     manifiesto publicado y la aceptación, una entrada del workflow lanzado
+     a mano.
+
+   Una categoría que falla no genera su base; el resumen ("Quality by
+   category") dice qué regla y con qué cifras, la ejecución termina con
+   salida distinta de 0 y las demás categorías se generan igual. Una base
+   de una ejecución anterior no se borra de `out/`: conservar la última
+   versión publicada es de la 1.5.
 6. **Publicar** con `actions/deploy-pages`, que sustituye el sitio entero:
    el manifiesto nuevo, los ficheros que referencia y los de manifiestos
    anteriores con menos de 7 días (se obtienen del sitio publicado), para

@@ -36,7 +36,7 @@ The data comes from the [Madrid City Council open data portal
 licence. Source: Ayuntamiento de Madrid, datos.madrid.es. The reference files
 in `fixtures/` are excerpts of that data, modified on purpose in the
 `broken-*` copies; `data/900003/` is a CSV conversion of the bus shelter
-file.
+file and `data/300498/` a GeoJSON conversion of the municipal boundary.
 
 The code is under the MIT licence (`LICENSE`).
 
@@ -65,8 +65,22 @@ Options of `bun pipeline` (`src/cli.ts`):
 - `--out <dir>`: where to write the databases (default `out`).
 - `--summary <path>`: also append the markdown summary to that file (the
   probe workflow passes `$GITHUB_STEP_SUMMARY`).
+- `--reference <path>`: a manifest (the format of `contracts/`) whose
+  `datasets[].count` is the reference of the drop check. Without it, no
+  category is compared.
+- `--accept-drop <category>`: accept a drop of more than 20 % in that
+  category, which must be in the reference; repeat it for several. The
+  summary shows it as `accepted`.
 
-It exits with an error if any source fails.
+Quality rules (details in `docs/architecture.md`, "Pasos del pipeline"):
+places outside the municipality of Madrid are discarded and count towards
+the 2 % limit of their source; a category with a repeated id or a drop of
+more than 20 % against the reference fails and gets no database; exact
+duplicates are merged and counted; rows of one place more than 100 m apart
+and distinct places at the same coordinates are reported as warnings;
+names and addresses lose quotes escaped twice and extra spaces.
+
+It exits with an error if any source or category fails.
 
 Work goes in `feature/<id>-<name>` branches with a pull request to `main`.
 
