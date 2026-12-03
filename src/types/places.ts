@@ -1,6 +1,6 @@
 import type { Place } from '../../contracts/validators/placeValidators'
 
-export type PlaceAttributes = Place['properties']['attributes']
+type PlaceAttributes = Place['properties']['attributes']
 
 export interface PointPlaceFields {
 	id: string

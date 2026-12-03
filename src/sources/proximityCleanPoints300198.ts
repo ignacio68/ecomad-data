@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cleanPoint } from '../cleanPoints'
+import { CLEAN_POINT_CATEGORY } from '../constants/cleanPoints'
 import { MISSING_OPENING_HOURS } from '../constants/openingHours'
 import { addressKey, firstBy, groupBy, keyedAddressSchema } from '../grouping'
 import { districtCodeOfNumber } from '../madridAreas'
@@ -86,10 +87,12 @@ export const OPENING_HOURS_BY_TEXT: Readonly<Record<string, string>> = {
 		'Mo-Su 09:00-20:30; Aug off; Dec 24,Dec 25,Dec 31,Jan 01,May 01 off',
 }
 
-export const proximityOpeningHours = (text: string) =>
-	Object.hasOwn(OPENING_HOURS_BY_TEXT, normalizeSpaces(text))
-		? OPENING_HOURS_BY_TEXT[normalizeSpaces(text)]
+export const proximityOpeningHours = (text: string) => {
+	const key = normalizeSpaces(text)
+	return Object.hasOwn(OPENING_HOURS_BY_TEXT, key)
+		? OPENING_HOURS_BY_TEXT[key]
 		: null
+}
 
 const rowSchema = z.object({
 	TIPO_DATO: z.string(),
@@ -118,7 +121,7 @@ type Row = z.infer<typeof rowSchema>
 const toPlace = (key: string, rows: [Row, ...Row[]]): MappedPlace => {
 	const first = firstBy(rows, row => [row.LATITUD, row.LONGITUD, row.CENTRO])
 	return cleanPoint({
-		id: `${SOURCE_ID}:${key}:clean_point`,
+		id: `${SOURCE_ID}:${key}:${CLEAN_POINT_CATEGORY}`,
 		source: SOURCE_ID,
 		kind: 'proximity',
 		rowCount: rows.length,

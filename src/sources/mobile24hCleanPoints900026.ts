@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cleanPoint } from '../cleanPoints'
+import { CLEAN_POINT_CATEGORY } from '../constants/cleanPoints'
 import {
 	END_OF_DAY,
 	MISSING_OPENING_HOURS,
@@ -56,7 +57,7 @@ const openingHoursOf = (rows: Row[]) => {
 const toPlace = (key: string, rows: [Row, ...Row[]]): MappedPlace => {
 	const first = firstBy(rows, row => [row.LATITUD, row.LONGITUD])
 	return cleanPoint({
-		id: `${SOURCE_ID}:${key}:clean_point`,
+		id: `${SOURCE_ID}:${key}:${CLEAN_POINT_CATEGORY}`,
 		source: SOURCE_ID,
 		kind: 'mobile_24h',
 		rowCount: rows.length,

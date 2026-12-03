@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cleanPoint } from '../cleanPoints'
+import { CLEAN_POINT_CATEGORY } from '../constants/cleanPoints'
 import { MISSING_OPENING_HOURS, TIME_PATTERN } from '../constants/openingHours'
 import { addressKey, firstBy, groupBy, keyedAddressSchema } from '../grouping'
 import { districtCodeOfNumber } from '../madridAreas'
@@ -59,7 +60,7 @@ const openingHoursOf = (rows: Row[]) => {
 const toPlace = (key: string, rows: [Row, ...Row[]]): MappedPlace => {
 	const first = firstBy(rows, row => [row.LATITUD, row.LONGITUD])
 	return cleanPoint({
-		id: `${SOURCE_ID}:${key}:clean_point`,
+		id: `${SOURCE_ID}:${key}:${CLEAN_POINT_CATEGORY}`,
 		source: SOURCE_ID,
 		kind: 'mobile',
 		rowCount: rows.length,

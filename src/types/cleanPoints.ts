@@ -1,6 +1,6 @@
 import type { PointPlaceFields } from './places'
 
-export type CleanPointKind = 'fixed' | 'mobile' | 'mobile_24h' | 'proximity'
+type CleanPointKind = 'fixed' | 'mobile' | 'mobile_24h' | 'proximity'
 
 export interface CleanPointFields
 	extends Omit<PointPlaceFields, 'category' | 'attributes'> {
