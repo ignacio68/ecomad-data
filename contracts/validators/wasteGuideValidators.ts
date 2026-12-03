@@ -1,14 +1,13 @@
 import { z } from 'zod'
-
-const WASTE_ITEM_ID_PATTERN = /^[a-z0-9][a-z0-9_-]*$/
-const CATEGORY_PATTERN = /^[a-z][a-z0-9_]*$/
-
-const WASTE_ITEM_ID_MAX_LENGTH = 64
-const WASTE_NAME_MAX_LENGTH = 120
-const CATEGORY_MAX_LENGTH = 32
-const SYNONYMS_MAX_COUNT = 30
-const DESTINATIONS_MAX_COUNT = 20
-const WASTE_ITEMS_MAX_COUNT = 5000
+import { CATEGORY_MAX_LENGTH, CATEGORY_PATTERN } from '../constants/category'
+import {
+	DESTINATIONS_MAX_COUNT,
+	SYNONYMS_MAX_COUNT,
+	WASTE_ITEM_ID_MAX_LENGTH,
+	WASTE_ITEM_ID_PATTERN,
+	WASTE_ITEMS_MAX_COUNT,
+	WASTE_NAME_MAX_LENGTH,
+} from '../constants/wasteGuide'
 
 const wasteNameSchema = z.string().min(1).max(WASTE_NAME_MAX_LENGTH)
 

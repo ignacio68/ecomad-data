@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { districtCodeOf, neighborhoodCodeOf } from './madridAreas.ts'
+import { districtCodeOf, neighborhoodCodeOf } from './madridAreas'
 
 describe('districtCodeOf', () => {
 	it('finds a district with or without accents', () => {

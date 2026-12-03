@@ -1,20 +1,8 @@
 import { parse } from 'csv-parse/sync'
-import { SourceError } from './errors.ts'
-import type {
-	DecimalSeparator,
-	Source,
-	SourceEncoding,
-} from './sources/types.ts'
-
-const DECIMAL_PATTERNS: Record<DecimalSeparator, RegExp> = {
-	',': /^-?\d+(,\d+)?$/,
-	'.': /^-?\d+(\.\d+)?$/,
-}
-
-export interface ParsedCsv {
-	header: string[]
-	records: Record<string, unknown>[]
-}
+import { DECIMAL_PATTERNS } from './constants/pipeline'
+import { SourceError } from './errors'
+import type { ParsedCsv } from './types/pipeline'
+import type { DecimalSeparator, Source, SourceEncoding } from './types/source'
 
 // The BOM is dropped; any byte that does not decode cleanly fails the source.
 export const decodeText = (bytes: Uint8Array, encoding: SourceEncoding) => {

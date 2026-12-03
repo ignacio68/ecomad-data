@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
-import { download, type Fetcher, sourceModifiedAt } from './download.ts'
-import { DownloadError } from './errors.ts'
+import { download, sourceModifiedAt } from './download'
+import { DownloadError } from './errors'
+import type { Fetcher } from './types/download'
 
 const URL_OK = 'https://datos.madrid.es/dataset/x/resource/y/download'
 const RESOURCE_SHOW = 'https://datos.madrid.es/api/3/action/resource_show?id=y'

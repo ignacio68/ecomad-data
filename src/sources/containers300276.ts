@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { districtCodeOf, neighborhoodCodeOf } from './madridAreas.ts'
-import { defineSource, type MappedPlace } from './types.ts'
+import { districtCodeOf, neighborhoodCodeOf } from '../madridAreas'
+import type { MappedPlace } from '../types/source'
+import { defineSource } from './defineSource'
 
 const SOURCE_ID = '300276'
 const LAYER = 'recycling'

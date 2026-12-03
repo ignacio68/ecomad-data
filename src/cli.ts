@@ -1,11 +1,12 @@
 // bun pipeline [--out <dir>] [--file <sourceId>=<path>]... [--summary <path>]
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-import { download, sha256Hex, sourceModifiedAt } from './download.ts'
-import { type FetchedSource, runPipeline } from './pipeline.ts'
-import { SOURCES } from './sources/registry.ts'
-import type { Source } from './sources/types.ts'
-import { formatSummary } from './summary.ts'
+import { download, sha256Hex, sourceModifiedAt } from './download'
+import { runPipeline } from './pipeline'
+import { SOURCES } from './sources/registry'
+import type { FetchedSource } from './types/pipeline'
+import type { Source } from './types/source'
+import { formatSummary } from './summary'
 
 const { values } = parseArgs({
 	options: {

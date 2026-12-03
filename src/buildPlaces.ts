@@ -1,16 +1,11 @@
-import { type Place, placeSchema } from '../contracts/placeValidators.ts'
-import { SourceError } from './errors.ts'
-import type { Source } from './sources/types.ts'
-
-export const MAX_DISCARDED_RATIO = 0.02
-
-export interface SourcePlaces {
-	rowsRead: number
-	invalidRows: number
-	invalidPlaceRows: number
-	discardedRows: number
-	places: Place[]
-}
+import {
+	type Place,
+	placeSchema,
+} from '../contracts/validators/placeValidators'
+import { MAX_DISCARDED_RATIO } from './constants/pipeline'
+import { SourceError } from './errors'
+import type { SourcePlaces } from './types/pipeline'
+import type { Source } from './types/source'
 
 export const buildPlaces = (
 	source: Source,

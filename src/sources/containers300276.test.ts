@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { containers300276 } from './containers300276.ts'
+import { containers300276 } from './containers300276'
 
 const row = (overrides: Record<string, unknown> = {}) => ({
 	Orden: '1',

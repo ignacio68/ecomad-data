@@ -3,11 +3,12 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { placeRowSchema } from '../contracts/placeValidators.ts'
-import { sha256Hex } from './download.ts'
-import { DownloadError } from './errors.ts'
-import { type FetchedSource, runPipeline } from './pipeline.ts'
-import { containers300276 } from './sources/containers300276.ts'
+import { placeRowSchema } from '../contracts/validators/placeValidators'
+import { sha256Hex } from './download'
+import { DownloadError } from './errors'
+import { runPipeline } from './pipeline'
+import { containers300276 } from './sources/containers300276'
+import type { FetchedSource } from './types/pipeline'
 
 const FIXTURES = join(import.meta.dir, '..', 'fixtures', '300276')
 const REFERENCE_ROWS = 120

@@ -1,9 +1,5 @@
-// Official district and neighborhood codes of Madrid. Names are compared
-// without accents or case, since sources spell them both ways.
-const normalizeName = (name: string) =>
-	name.normalize('NFD').replace(/\p{M}/gu, '').trim().toUpperCase()
-
-const DISTRICTS: ReadonlyArray<{
+// Official district and neighborhood codes of Madrid.
+export const MADRID_DISTRICTS: ReadonlyArray<{
 	code: string
 	name: string
 	neighborhoods: Readonly<Record<string, string>>
@@ -266,15 +262,3 @@ const DISTRICTS: ReadonlyArray<{
 		},
 	},
 ]
-
-const DISTRICT_BY_NAME = new Map(
-	DISTRICTS.map(district => [normalizeName(district.name), district]),
-)
-
-export const districtCodeOf = (name: string) =>
-	DISTRICT_BY_NAME.get(normalizeName(name))?.code ?? null
-
-export const neighborhoodCodeOf = (districtName: string, name: string) =>
-	DISTRICT_BY_NAME.get(normalizeName(districtName))?.neighborhoods[
-		normalizeName(name)
-	] ?? null

@@ -3,8 +3,11 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Place, placeRowSchema } from '../contracts/placeValidators.ts'
-import { writeCategoryDatabases } from './writeDatabases.ts'
+import {
+	type Place,
+	placeRowSchema,
+} from '../contracts/validators/placeValidators'
+import { writeCategoryDatabases } from './writeDatabases'
 
 const place = (code: string, category: string, lng: number): Place => ({
 	type: 'Feature',
