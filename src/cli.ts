@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { download, sha256Hex, sourceModifiedAt } from './download'
 import { runPipeline } from './pipeline'
-import { referenceCounts } from './reference'
+import { checkAcceptDrop, referenceCounts } from './reference'
 import { SOURCES } from './sources/registry'
 import type { FetchedSource } from './types/pipeline'
 import type { Source } from './types/source'
@@ -61,11 +61,7 @@ const counts = values.reference
 	? referenceCounts(await Bun.file(values.reference).json())
 	: new Map<string, number>()
 const acceptDrop = new Set(values['accept-drop'])
-for (const category of acceptDrop) {
-	if (!counts.has(category)) {
-		throw new Error(`--accept-drop ${category}: not in the reference`)
-	}
-}
+checkAcceptDrop(acceptDrop, counts)
 
 mkdirSync(values.out, { recursive: true })
 const result = await runPipeline(SOURCES, fetchSource, values.out, {

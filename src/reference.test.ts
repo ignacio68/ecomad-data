@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { referenceCounts } from './reference'
+import { checkAcceptDrop, referenceCounts } from './reference'
 
 const manifest = () =>
 	JSON.parse(
@@ -39,6 +39,23 @@ describe('referenceCounts', () => {
 	it('rejects a manifest of a newer schema', () => {
 		expect(() => referenceCounts({ schemaVersion: 2 })).toThrow(
 			'Reference manifest has schemaVersion 2, newer than this pipeline',
+		)
+	})
+})
+
+describe('checkAcceptDrop', () => {
+	it('takes categories of the reference', () => {
+		expect(() =>
+			checkAcceptDrop(new Set(['glass']), new Map([['glass', 1]])),
+		).not.toThrow()
+	})
+
+	it.each([
+		['not in the reference', new Map([['glass', 1]])],
+		['without a reference', new Map()],
+	])('rejects a category %s', (_, counts) => {
+		expect(() => checkAcceptDrop(new Set(['glas']), counts)).toThrow(
+			'--accept-drop glas: not in the reference',
 		)
 	})
 })

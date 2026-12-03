@@ -130,7 +130,7 @@ describe('formatSummary', () => {
 					referenceCount: 100,
 					dropCheck: 'failed',
 					duplicates: 0,
-					warnings: ['test:a, test:b: same coordinates'],
+					warnings: ['test:a, test:b: <x>|y'],
 					error: '70 places against 100 in the reference <x>',
 				},
 			],
@@ -141,7 +141,7 @@ describe('formatSummary', () => {
 			'| paper | failed | 70 | 100 | failed | 0 | 1 | 70 places against 100 in the reference &#60;x&#62; |',
 		)
 		expect(summary).toContain(
-			'## Category warnings\n\n| Category | Warning |\n| --- | --- |\n| paper | test:a, test:b: same coordinates |\n',
+			'## Category warnings\n\n| Category | Warning |\n| --- | --- |\n| paper | test:a, test:b: &#60;x&#62;&#124;y |\n',
 		)
 	})
 })
