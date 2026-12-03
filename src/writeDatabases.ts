@@ -6,10 +6,11 @@ import {
 	type PlaceRow,
 	placeRowSchema,
 	placeToRow,
-} from '../contracts/placeValidators.ts'
+} from '../contracts/validators/placeValidators'
+import type { CategoryDatabase } from './types/pipeline'
 
-// The places table of docs/architecture.md in ecomad-app, without indexes:
-// the app copies the rows into its own database.
+// One column per field of placeRowSchema, without indexes: the app copies
+// the rows into its own database.
 const SCHEMA = `
 CREATE TABLE places (
 	id TEXT PRIMARY KEY NOT NULL,
@@ -32,14 +33,6 @@ INSERT INTO places (id, layer, category, lng, lat, geometry, name, address,
 VALUES ($id, $layer, $category, $lng, $lat, $geometry, $name, $address,
 	$district_code, $neighborhood_code, $attributes)
 `
-
-export interface CategoryDatabase {
-	category: string
-	path: string
-	count: number
-	bytes: number
-	sha256: string
-}
 
 // Code unit order, so the result never depends on the locale.
 const byId = (a: PlaceRow, b: PlaceRow) =>

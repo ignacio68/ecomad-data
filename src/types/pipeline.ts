@@ -1,0 +1,45 @@
+import type { Place } from '../../contracts/validators/placeValidators'
+
+export interface SourcePlaces {
+	rowsRead: number
+	invalidRows: number
+	invalidPlaceRows: number
+	discardedRows: number
+	places: Place[]
+}
+
+export interface ParsedCsv {
+	header: string[]
+	records: Record<string, unknown>[]
+}
+
+export interface CategoryDatabase {
+	category: string
+	path: string
+	count: number
+	bytes: number
+	sha256: string
+}
+
+export interface FetchedSource {
+	httpStatus: number | null
+	bytes: Uint8Array
+	sha256: string
+	sourceModifiedAt: string | null
+}
+
+export interface SourceReport {
+	sourceId: string
+	httpStatus: number | null
+	bytes: number | null
+	sha256: string | null
+	sourceModifiedAt: string | null
+	result: Omit<SourcePlaces, 'places'> | null
+	error: string | null
+}
+
+export interface PipelineResult {
+	reports: SourceReport[]
+	databases: CategoryDatabase[]
+	failed: boolean
+}

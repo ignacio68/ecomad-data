@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import { z } from 'zod'
-import { buildPlaces } from './buildPlaces.ts'
-import { SourceError } from './errors.ts'
-import { defineSource } from './sources/types.ts'
+import { buildPlaces } from './buildPlaces'
+import { SourceError } from './errors'
+import { defineSource } from './sources/defineSource'
 
 const MADRID: [number, number] = [-3.7038, 40.4168]
 const OUTSIDE_MADRID: [number, number] = [2.1734, 41.3851]

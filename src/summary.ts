@@ -1,7 +1,5 @@
-import type { PipelineResult } from './pipeline.ts'
-
-const MARKDOWN_SPECIAL = /[\\`*_{}[\]<>#+!|~&]/g
-const LINE_BREAKS = /[\r\n]+/g
+import { LINE_BREAKS, MARKDOWN_SPECIAL } from './constants/summary'
+import type { PipelineResult } from './types/pipeline'
 
 // Text that may come from a CSV never reaches the summary unescaped.
 export const escapeText = (text: string) =>

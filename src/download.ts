@@ -1,39 +1,23 @@
 import { z } from 'zod'
-import { DownloadError } from './errors.ts'
-
-const ALLOWED_HOSTS: ReadonlySet<string> = new Set(['datos.madrid.es'])
-const USER_AGENT = 'ecomad-data-pipeline'
-
-export const DOWNLOAD_TIMEOUT_MS = 60_000
-export const SOURCE_MAX_BYTES = 32 * 1024 * 1024
-const METADATA_MAX_BYTES = 1024 * 1024
-const MAX_ATTEMPTS = 3
-const MAX_REDIRECTS = 5
-const RETRY_DELAY_MS = 2_000
-
-const HTTP_OK_MIN = 200
-const HTTP_OK_MAX = 299
-const HTTP_REDIRECT_MIN = 300
-const HTTP_REDIRECT_MAX = 399
-const HTTP_TOO_MANY_REQUESTS = 429
-const HTTP_SERVER_ERROR_MIN = 500
-
-export type Fetcher = (url: string, init: RequestInit) => Promise<Response>
-
-export interface DownloadOptions {
-	fetcher?: Fetcher
-	sleep?: (ms: number) => Promise<void>
-	maxBytes?: number
-	timeoutMs?: number
-}
-
-export interface Download {
-	url: string
-	status: number
-	bytes: Uint8Array
-	sha256: string
-	lastModified: string | null
-}
+import {
+	ALLOWED_HOSTS,
+	DOWNLOAD_TIMEOUT_MS,
+	HTTP_OK_MAX,
+	HTTP_OK_MIN,
+	HTTP_REDIRECT_MAX,
+	HTTP_REDIRECT_MIN,
+	HTTP_SERVER_ERROR_MIN,
+	HTTP_TOO_MANY_REQUESTS,
+	MAX_ATTEMPTS,
+	MAX_REDIRECTS,
+	METADATA_MAX_BYTES,
+	RETRY_DELAY_MS,
+	SOURCE_MAX_BYTES,
+	TIMEZONE_SUFFIX,
+	USER_AGENT,
+} from './constants/download'
+import { DownloadError } from './errors'
+import type { Download, DownloadOptions, Fetcher } from './types/download'
 
 class RetryableError extends DownloadError {}
 
@@ -159,8 +143,6 @@ const resourceShowSchema = z.object({
 	success: z.literal(true),
 	result: z.object({ last_modified: z.string().max(64).nullable() }),
 })
-
-const TIMEZONE_SUFFIX = /(Z|[+-]\d{2}:?\d{2})$/
 
 // CKAN stores last_modified in UTC without a timezone.
 const toIsoDate = (value: string, assumeUtc: boolean) => {

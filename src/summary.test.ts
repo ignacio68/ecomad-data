@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { escapeText, formatSummary } from './summary.ts'
+import { escapeText, formatSummary } from './summary'
 
 describe('escapeText', () => {
 	it('escapes markdown, HTML and line breaks', () => {

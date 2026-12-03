@@ -1,34 +1,13 @@
-import type { Place } from '../contracts/placeValidators.ts'
-import { buildPlaces, type SourcePlaces } from './buildPlaces.ts'
-import { decodeText, parseCsv } from './parse.ts'
-import type { Source } from './sources/types.ts'
-import {
-	type CategoryDatabase,
-	writeCategoryDatabases,
-} from './writeDatabases.ts'
-
-export interface FetchedSource {
-	httpStatus: number | null
-	bytes: Uint8Array
-	sha256: string
-	sourceModifiedAt: string | null
-}
-
-export interface SourceReport {
-	sourceId: string
-	httpStatus: number | null
-	bytes: number | null
-	sha256: string | null
-	sourceModifiedAt: string | null
-	result: Omit<SourcePlaces, 'places'> | null
-	error: string | null
-}
-
-export interface PipelineResult {
-	reports: SourceReport[]
-	databases: CategoryDatabase[]
-	failed: boolean
-}
+import type { Place } from '../contracts/validators/placeValidators'
+import { buildPlaces } from './buildPlaces'
+import { decodeText, parseCsv } from './parse'
+import type {
+	FetchedSource,
+	PipelineResult,
+	SourceReport,
+} from './types/pipeline'
+import type { Source } from './types/source'
+import { writeCategoryDatabases } from './writeDatabases'
 
 export const processSource = (source: Source, bytes: Uint8Array) =>
 	buildPlaces(

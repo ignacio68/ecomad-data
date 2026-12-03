@@ -1,0 +1,20 @@
+{
+	"project": "ecomad-data",
+	"description": "Pipeline de datos de Ecomad. Las features 1.0 a 1.2 se siguieron desde ecomad-app (feature_list.json y progress/ de ese repo); desde la 1.3, las del pipeline se siguen aquí.",
+	"rules": {
+		"one_feature_at_a_time": true,
+		"require_init_green_to_close": true,
+		"require_reviewer_approval_to_close": true,
+		"security_review_on_every_feature": "docs/security.md",
+		"valid_status": ["pending", "in_progress", "done", "blocked"],
+		"git_workflow": {
+			"base_branch": "main",
+			"feature_branches": "Cada feature tiene su rama feature/<id>-<name>, creada desde main, y se integra en main por pull request cuando el reviewer la aprueba e init.sh está en verde. El merge lo hace la sesión principal cuando Ignacio lo confirma.",
+			"main": "Protegida: solo se entra por PR con init.sh, gitleaks y bun audit en verde. Ningún agente hace commit ni push a main.",
+			"agents": "Los agentes trabajan solo en la rama de su feature.",
+			"fix_branches": "Las correcciones fuera de una feature van en una rama fix/<descripción> desde main, con el mismo flujo de PR."
+		},
+		"contracts_note": "contracts/ solo importa zod y ficheros de contracts/. Si una feature cambia un contrato, tras el merge hace falta un PR en ecomad-app que vuelva a fijar su copia (docs/architecture.md, Relación con la app)."
+	},
+	"features": []
+}

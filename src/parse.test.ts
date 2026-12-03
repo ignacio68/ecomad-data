@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import { z } from 'zod'
-import { SourceError } from './errors.ts'
-import { decodeText, parseCsv } from './parse.ts'
-import { defineSource } from './sources/types.ts'
+import { SourceError } from './errors'
+import { decodeText, parseCsv } from './parse'
+import { defineSource } from './sources/defineSource'
 
 const BOM = [0xef, 0xbb, 0xbf]
 const encode = (text: string) => new TextEncoder().encode(text)

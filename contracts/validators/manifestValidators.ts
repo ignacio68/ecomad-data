@@ -1,24 +1,22 @@
 import { z } from 'zod'
-
-const MANIFEST_SCHEMA_VERSION = 1
-
-const CATEGORY_PATTERN = /^[a-z][a-z0-9_]*$/
-const SHA256_PATTERN = /^[0-9a-f]{64}$/
-const DATASET_PATH_PATTERN = /^v1\/([a-z][a-z0-9_]*)\.([0-9a-f]{64})\.db$/
-const WASTE_GUIDE_PATH_PATTERN = /^v1\/waste-guide\.([0-9a-f]{64})\.json$/
-const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
-const LINK_PATTERN =
-	/[a-z][a-z0-9+.-]*:\/\/|www\.|\b(?:mailto|tel|javascript):/i
-
-const CATEGORY_MAX_LENGTH = 32
-const PATH_MAX_LENGTH = 128
-const DATASET_MAX_BYTES = 32 * 1024 * 1024
-const DATASET_MAX_COUNT = 100_000
-const WASTE_GUIDE_MAX_BYTES = 2 * 1024 * 1024
-const DATASETS_MAX_COUNT = 64
-const DISABLED_LAYERS_MAX_COUNT = 32
-const NOTICES_MAX_COUNT = 10
-const NOTICE_TEXT_MAX_LENGTH = 280
+import { CATEGORY_MAX_LENGTH, CATEGORY_PATTERN } from '../constants/category'
+import {
+	DATASET_MAX_BYTES,
+	DATASET_MAX_COUNT,
+	DATASET_PATH_PATTERN,
+	DATASETS_MAX_COUNT,
+	DISABLED_LAYERS_MAX_COUNT,
+	LINK_PATTERN,
+	MANIFEST_SCHEMA_VERSION,
+	NOTICE_TEXT_MAX_LENGTH,
+	NOTICES_MAX_COUNT,
+	PATH_MAX_LENGTH,
+	SEMVER_PATTERN,
+	SHA256_PATTERN,
+	WASTE_GUIDE_MAX_BYTES,
+	WASTE_GUIDE_PATH_PATTERN,
+} from '../constants/manifest'
+import type { ManifestParseResult } from '../types/manifest'
 
 const categorySchema = z
 	.string()
@@ -79,7 +77,7 @@ const noticeTextSchema = z
 		message: 'Notices cannot contain links',
 	})
 
-// One text per app language (src/i18n/languages.ts).
+// One text per language the app supports.
 const noticeSchema = z.object({
 	text: z.object({ es: noticeTextSchema, en: noticeTextSchema }),
 	level: z.enum(['info', 'warning', 'critical']),
@@ -110,11 +108,6 @@ export const manifestV1Schema = z.object({
 })
 
 export type ManifestV1 = z.infer<typeof manifestV1Schema>
-
-export type ManifestParseResult =
-	| { status: 'valid'; manifest: ManifestV1 }
-	| { status: 'future'; schemaVersion: number }
-	| { status: 'invalid'; error: z.ZodError }
 
 export const parseManifest = (input: unknown): ManifestParseResult => {
 	const envelope = manifestEnvelopeSchema.safeParse(input)
