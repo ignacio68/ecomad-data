@@ -238,3 +238,72 @@ workflows nuevos; nada sensible en los fixtures.
    o se rechaza aceptar una caída del 100 %?
 5. **Albufera 250** (#5): sigue siendo un lugar con 3 unidades; ahora solo
    avisa. ¿Se separa o se cierra #5 con el aviso?
+
+---
+
+# Ronda 2
+
+Atiende `progress/review_1.4.md` y las decisiones de Ignacio del
+2026-12-03 sobre las dudas de arriba. Los criterios 4, 6 y 7 se cambiaron
+en el commit 49fe34f (sesión principal).
+
+## Decisiones de Ignacio
+
+1. Duplicado exacto: se publica uno, sin sumar `units` (como está).
+2. Base vieja en `out/` si una categoría falla: se queda para la 1.5.
+3. Espacio antes de una coma: se quita y queda uno después (criterio 6).
+4. Una categoría sin lugares falla siempre, también con `--accept-drop` y
+   con una referencia de 0 (criterio 4).
+5. Albufera 250 y las coordenadas repetidas siguen como aviso; Ignacio los
+   comprueba a mano (ignacio68/ecomad-data#7).
+6. Criterio 7: los ids repetidos se prueban registrando la misma fuente dos
+   veces (ya era así).
+
+## Cambios
+
+- `cleanText` (`src/places.ts`, `SPACE_BEFORE_COMMA` en
+  `src/constants/quality.ts`): `" ,"` y los espacios que sigan pasan a
+  `", "`, después de juntar espacios. Solo cuando hay un espacio delante:
+  una coma sin espacio detrás (`CALLE BARQUILLO,17`) no se toca. Tests con
+  los casos reales (300384 `PASEO ACACIAS ,22` y `PASEO PONTONES  ,19`,
+  900003 `MARIA SEVILLA DIAGO , CALLE…`), la coma sin espacio delante y la
+  coma final.
+- `src/quality.ts`: una categoría sin lugares da `failed` siempre
+  (`No places against <n> in the reference`, o `No places` sin
+  referencia), también aceptada y con referencia 0. Tests nuevos.
+- `src/boundary.ts`: el comentario de `isOnSegment` ya no habla de
+  aritmética exacta; `boundaryRings` exige anillos cerrados (test).
+- `src/cli.ts`: los errores de `--reference` y `--accept-drop` salen con
+  su mensaje en stderr y salida 1, sin traza. Comprobado: JSON roto
+  ("Failed to parse JSON"), fichero que no existe (ENOENT) y categoría que
+  no está en la referencia.
+- Docs: `docs/architecture.md` (paso 5) y `README.md`.
+
+## Verificación
+
+- `./init.sh` en verde: Biome, tsc, 450 tests y rutas de los docs.
+- `bun pipeline` con descarga real, salida 0, sin fallos de calidad. Las
+  mismas cifras que en la ronda 1 (descartes, avisos, duplicados y lugares
+  por categoría). Mismos ids que la ronda 1 en todas las bases; cambian 60
+  direcciones más (58 de battery y 2 de glass, el espacio antes de la
+  coma), y no queda ninguna con espacio antes de una coma. En total, 374
+  textos limpiados frente a lo que publica la fuente.
+
+## Para la 1.5 (anotado, sin cambiar)
+
+- **Tope de tamaño de `--reference`**: hoy se lee el fichero entero. En la
+  1.5 la referencia será el manifiesto descargado, que pasará por los topes
+  de `download`.
+- **Clave del duplicado exacto entre fuentes**: solo mira categoría,
+  posición y dirección, no nombre, atributos ni fuente. Hoy no afecta a
+  nada, pero dos fuentes de una categoría (300384 y 900003 en battery, o
+  dos tipos de punto limpio) en la misma posición y dirección quedarían en
+  un lugar con solo el recuento como aviso.
+
+## Dudas para Ignacio
+
+- Comas sin espacio detrás y sin espacio delante (`CALLE BARQUILLO,17`):
+  579 direcciones reales (378 en 300384, 179 en 300232, 20 en 900003, 2 en
+  900026). La decisión habla del espacio antes de la coma y no las toco.
+  ¿Se les añade también el espacio (`CALLE BARQUILLO, 17`)? En los datos de
+  hoy no hay ninguna coma decimal (`\d,\d`) en nombres ni direcciones.

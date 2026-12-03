@@ -12,14 +12,15 @@ la rama `feature/1.4-quality_rules`. Criterios acordados con Ignacio el
 
 ## Siguiente paso
 
-Implementación terminada (`progress/impl_1.4.md`, con la pasada pre-PR y
-cinco dudas para Ignacio). Falta la revisión del subagente `reviewer`.
+Ronda 2 implementada (`progress/impl_1.4.md`, "Ronda 2"): decisiones de
+Ignacio aplicadas y hallazgos bajos del reviewer corregidos o anotados para
+la 1.5. Falta la segunda revisión del subagente `reviewer`.
 
 ## Última verificación
 
 | Comprobación | Resultado |
 | --- | --- |
-| `./init.sh` | En verde el 2026-12-03 (1.4, rama `feature/1.4-quality_rules`, 443 tests) |
-| `bun pipeline` (descarga real) | 2026-12-03, 1.4: diez fuentes ok, sin fallos de calidad; descartes 1 en 300232 y 1 en 300384, 0 fuera del término; 1 duplicado exacto en glass y en paper; 1 aviso de filas lejanas y 5 de coordenadas repetidas |
+| `./init.sh` | En verde el 2026-12-03 (1.4 ronda 2, rama `feature/1.4-quality_rules`, 450 tests) |
+| `bun pipeline` (descarga real) | 2026-12-03, 1.4 ronda 2: diez fuentes ok, sin fallos de calidad; descartes 1 en 300232 y 1 en 300384, 0 fuera del término; 1 duplicado exacto en glass y en paper; 1 aviso de filas lejanas y 5 de coordenadas repetidas |
 | CI | `init.sh`, `gitleaks` y `bun audit` en verde en el PR #1 |
 | `probe-sources.yml` | 2026-12-03, tras el merge de la 1.3: las diez fuentes `ok` (HTTP 200 en las nueve descargadas) |

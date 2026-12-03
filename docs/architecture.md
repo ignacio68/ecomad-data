@@ -382,7 +382,9 @@ lugar. Pasos de cada ejecución:
    contenedores). Desde la 1.4:
    - **Textos**: en nombre y dirección, las comillas escapadas dos veces
      (`""CANTINFLAS""` en 300276) quedan en una y los espacios sobrantes,
-     también los no separables (U+00A0), en uno; un texto vacío queda nulo
+     también los no separables (U+00A0), en uno; un espacio antes de una
+     coma pasa detrás (`PASEO ACACIAS ,22` → `PASEO ACACIAS, 22`); un
+     texto vacío queda nulo
      (`cleanText`, `src/places.ts`). No cambia los ids, que salen de
      `addressKey`.
    - **Término municipal**, por fuente: un lugar fuera del polígono real de
@@ -408,10 +410,11 @@ lugar. Pasos de cada ejecución:
      el formato del manifiesto (`datasets[].count`), que se pasa con
      `--reference <manifest.json>` y se valida con `parseManifest`. Sin
      referencia, o sin la categoría en ella, es la primera publicación y no
-     se compara (`none`). Una categoría de la referencia sin lugares cae un
-     100 %. Una caída legítima se acepta con `--accept-drop <categoría>`
-     (una vez por categoría; tiene que estar en la referencia) y el
-     resumen la marca `accepted`. Desde la 1.5 la referencia será el
+     se compara (`none`). Una caída legítima se acepta con
+     `--accept-drop <categoría>` (una vez por categoría; tiene que estar en
+     la referencia) y el resumen la marca `accepted`. Una categoría sin
+     lugares (por ejemplo, una de la referencia que no sale en esta
+     ejecución) falla siempre, también con `--accept-drop`. Desde la 1.5 la referencia será el
      manifiesto publicado y la aceptación, una entrada del workflow lanzado
      a mano.
 
