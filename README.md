@@ -44,7 +44,17 @@ Requires Bun (version in `.bun-version`).
 bun install --ignore-scripts
 ./init.sh            # Biome, tsc and bun test
 bun pipeline         # download, build out/<category>.db and print a summary
-bun pipeline --file <path-to-csv>   # same, from a local copy of 300276
 ```
+
+Options of `bun pipeline` (`src/cli.ts`):
+
+- `--file <sourceId>=<path>`: read that source from a local file instead of
+  downloading it; repeat it for several sources. Example:
+  `bun pipeline --file 300276=fixtures/300276/reference.csv`.
+- `--out <dir>`: where to write the databases (default `out`).
+- `--summary <path>`: also append the markdown summary to that file (the
+  probe workflow passes `$GITHUB_STEP_SUMMARY`).
+
+It exits with an error if any source fails.
 
 Work goes in `feature/<id>-<name>` branches with a pull request to `main`.
