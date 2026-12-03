@@ -37,7 +37,7 @@
 				"Documentación: tabla de fuentes del README.md, docs/architecture.md (Estado, Fuentes de la v1 y los atributos de horario) y la skill add-source si cambia cómo se declara una fuente",
 				"Cierre: revisión de seguridad con docs/security.md, skill pre-pr, ./init.sh en verde y veredicto del subagente reviewer en progress/review_1.3.md. Fuera de la 1.3: reglas de calidad (1.4), publicación (1.5), tabla de residuos (1.16) y fichas de la app"
 			],
-			"status": "in_progress"
+			"status": "done"
 		}
 	]
 }
