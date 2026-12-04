@@ -47,7 +47,8 @@ ruta como argumento. Mira:
   ASCII.
 - **Separador**, comillas (dobladas, `""`) y campos multilínea.
 - **Decimales por columna**: coma o punto. Si una columna mezcla los dos
-  entre filas (pasa en `300101`), se declara `'either'`; las columnas con
+  entre filas (pasa en `300101`) o el portal lo ha cambiado de una versión
+  a otra (`204410`, el 2026-12-04), se declara `'either'`; las columnas con
   un solo separador se declaran con el suyo, que sigue siendo estricto. Los
   espacios alrededor del número se ignoran.
 - **Cabecera exacta**, erratas incluidas (`Coordenda X` en la 300276): el

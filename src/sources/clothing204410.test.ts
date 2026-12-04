@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { parseCsv } from '../parse'
 import { clothing204410 } from './clothing204410'
 
 const row = (overrides: Record<string, unknown> = {}) => ({
@@ -30,6 +31,28 @@ describe('clothing204410', () => {
 	it('declares the stable download URL', () => {
 		expect(clothing204410.downloadUrl).toBe(
 			'https://datos.madrid.es/dataset/204410-0-contenedores-ropa/resource/204410-0-contenedores-ropa-csv/download',
+		)
+	})
+
+	// The portal switched from comma to dot decimals on 2026-12-04.
+	it('reads coordinates with either decimal separator', () => {
+		const header =
+			'TIPO_DATO;LOTE;COD_DIST;DISTRITO;COD_BARRIO;BARRIO;DIRECCION COMPLETA;VIA_CLASE;VIA_PAR;VIA_NOMBRE;TIPO_NUMERO;NUMERO;UTM_X;UTM_Y;LATITUD;LONGITUD;DIRECCIÓN COMPLETA AMPLIADA;MÁS INFORMACIÓN'
+		const line = (lat: string, lng: string) =>
+			`CONTENEDOR DE ROPA;03;02;ARGANZUELA;025;DELICIAS;CALLE MAYOR, 1;CALLE;;MAYOR;NUMERO;1;441037.1;4471591.2;${lat};${lng};CALLE MAYOR, 1;`
+		const { records } = parseCsv(
+			[
+				header,
+				line('40,39283578', '-3,69475192'),
+				line('40.39283578', '-3.69475192'),
+			].join('\n'),
+			clothing204410,
+		)
+		expect(records.map(({ LATITUD, LONGITUD }) => [LATITUD, LONGITUD])).toEqual(
+			[
+				[40.39283578, -3.69475192],
+				[40.39283578, -3.69475192],
+			],
 		)
 	})
 

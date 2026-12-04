@@ -12,7 +12,7 @@ GitHub Pages and the scheduled workflow) comes later.
 | Source | Dataset | Format |
 | --- | --- | --- |
 | `300276` | [Contenedores de papel-cartón, envases, vidrio, orgánica y resto](https://datos.madrid.es/dataset/300276-0-contenedor-papel-carton-todos) | CSV, UTF-8 with BOM, `;`, decimal comma |
-| `204410` | [Contenedores de ropa](https://datos.madrid.es/dataset/204410-0-contenedores-ropa) | CSV, UTF-8 with BOM, `;`, decimal comma, multiline fields |
+| `204410` | [Contenedores de ropa](https://datos.madrid.es/dataset/204410-0-contenedores-ropa) | CSV, UTF-8 with BOM, `;`, decimal point (comma until 2026-12-04), multiline fields |
 | `300232` | [Contenedores de vidrio con publicidad](https://datos.madrid.es/dataset/300232-0-contenedores-vidrio-publicidad) | CSV, UTF-8 with BOM, `;`, decimal point |
 | `300196` | [Contenedores de aceite vegetal usado](https://datos.madrid.es/dataset/300196-0-contenedor-aceitevegetal-usado) | CSV, ISO-8859-1 (read as windows-1252), `;`, decimal comma |
 | `300384` | [Mupis de recogida de pilas](https://datos.madrid.es/dataset/300384-0-mupi-pilas) | CSV, UTF-8 with BOM, `;`, decimal point |
