@@ -1,7 +1,7 @@
 # Revisión 1.5 — Publicación en GitHub Pages
 
-**Veredicto:** BLOQUEADA
-**Fecha:** 2026-12-04  **Rama:** `feature/1.5-pages_publication`  **Commit:** `ece342b`
+**Veredicto:** APROBADA (segunda ronda; la primera, BLOQUEADA, se conserva abajo)
+**Fecha:** 2026-12-04  **Rama:** `feature/1.5-pages_publication`  **Commit:** `b867019` (primera ronda: `ece342b`)
 
 Bloqueada solo por una decisión de Ignacio, no por el código: el criterio 4
 dice que el workflow descarga el manifiesto y lo pasa como `--reference`, y
@@ -96,3 +96,37 @@ dependencias (ninguna nueva), secretos (ninguno).
    lanzar la primera ejecución, hacer la medición y comprobar que
    `keepalive` funciona con el `GITHUB_TOKEN`. Abrir los issues de los dos
    primeros hallazgos bajos.
+
+## Segunda ronda (2026-12-04)
+
+**Veredicto:** APROBADA  **Commit:** `b867019`
+
+Diff revisado: `ece342b..b867019` (`8f7124f` es la primera ronda de este
+fichero). Solo cambian `feature_list.json`, `src/site.ts`,
+`src/manifest.ts` y `src/types/site.ts`. `./init.sh` vuelto a ejecutar: en
+verde (496 tests).
+
+| # | Cambio pedido | Resuelto | Evidencia |
+| --- | --- | --- | --- |
+| 1 | Decisión 1 confirmada y criterio 4 marcado | Sí | `22b821a`: el criterio 4 lleva `[cambiado el 2026-12-04: … Decisión de Ignacio]`, con la redacción original delante. Lo que describe coincide con el código revisado en la primera ronda: la descarga la hace `bun site` con `download` (hosts, tope, timeout) y `--reference` sigue en `bun pipeline` con tope de 1 MiB. El criterio 4 pasa a cumplido |
+| 2 | Decisión 4 confirmada | Sí | `22b821a`: `[añadido el 2026-12-04: … Decisión de Ignacio]` en el criterio 4, con los tres efectos que señalé (también en `bun pipeline`, conserva la versión anterior, `--accept-drop` no lo salta). Coincide con `src/pipeline.ts` y `src/quality.ts` |
+| 3 | Tipos a `src/types/` | Sí | `b867019`: `ManifestInput` y `AssembleInput` están en `src/types/site.ts`; en `src/site.ts` y `src/manifest.ts` no queda ninguna interfaz local. Solo se mueven tipos e imports, sin cambio de comportamiento |
+
+La confirmación de Ignacio la conozco por la sesión principal y por la
+marca de `22b821a`; no la he podido comprobar de otra forma.
+
+Criterios: 1 a 6, 8 (diseño), 9, 10 y 11 cumplidos con la evidencia de la
+primera ronda. El 7 (medición de Pages) y la comprobación real de
+`keepalive` y de la primera ejecución son posteriores al merge por la
+propia redacción de los criterios; no cierran hasta entonces y los lleva la
+sesión principal, igual que los issues de los dos hallazgos bajos.
+
+Seguridad: sin hallazgos altos ni medios; nada nuevo en esta ronda.
+
+Sigue pendiente, fuera de esta feature: la fuente 204410 falla con la
+descarga real, así que la primera publicación saldrá sin `clothing` y
+abrirá el issue si la rama `fix/` no entra antes.
+
+### Cambios necesarios
+
+Ninguno.
