@@ -74,6 +74,16 @@ que son los checks obligatorios de la protección de `main`:
   `persist-credentials: false` e instalación con
   `bun install --frozen-lockfile --ignore-scripts`.
 
+`publish-data.yml` publica los datos en GitHub Pages dos veces al día y
+a mano (`gh workflow run publish-data.yml`, con
+`-f accept_drop='<categoría> …'` para aceptar una caída). Solo corre desde
+`main` y con Pages activado en Settings → Pages (Source: GitHub Actions).
+Qué hace y con qué permisos: [architecture.md](architecture.md), "Pasos
+del pipeline". Para probarlo sin publicar, `bun site` monta el mismo sitio
+en una carpeta (`out/site` por defecto); con `--previous <carpeta>` lee
+como sitio publicado otro montado antes, en lugar de Pages, para probar
+una segunda ejecución (conservación y versión anterior de lo que falla).
+
 `probe-sources.yml` es manual (`workflow_dispatch`): ejecuta el pipeline
 desde un runner y deja en el resumen del job estado HTTP, bytes, hash y
 filas de cada fuente. Sirve para comprobar que el portal no bloquea los

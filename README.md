@@ -4,8 +4,11 @@ Data pipeline for Ecomad, a mobile app (in a private repository) that finds recy
 open data from the Madrid City Council portal, validates and normalises it,
 and builds one SQLite database per category.
 
-Today the pipeline runs locally and writes to `out/`. Publishing (manifest,
-GitHub Pages and the scheduled workflow) comes later.
+A scheduled workflow (`.github/workflows/publish-data.yml`, twice a day)
+publishes on GitHub Pages a manifest (`v1/manifest.json`, with the remote
+config of `config/remote.json` inside) and one database per category
+(`v1/<category>.<sha256>.db`). A category that fails keeps its previous
+version, and the files of earlier manifests stay published for 7 days.
 
 ## Sources
 
@@ -75,13 +78,21 @@ Options of `bun pipeline` (`src/cli.ts`):
 Quality rules (details in `docs/architecture.md`, "Pasos del pipeline"):
 places outside the municipality of Madrid are discarded and count towards
 the 2 % limit of their source; a category with a repeated id or a drop of
-more than 20 % against the reference fails and gets no database; exact
-duplicates are merged and counted; rows of one place more than 100 m apart
+more than 20 % against the reference fails and gets no database, and so do
+the categories of a failed source; exact duplicates within one source are
+merged and counted; rows of one place more than 100 m apart
 and distinct places at the same coordinates are reported as warnings;
 names and addresses lose quotes escaped twice and extra spaces, and every
 comma gets no space before and one after.
 
 It exits with an error if any source or category fails.
+
+`bun site` (`src/siteCli.ts`) runs the pipeline against the published
+manifest and builds in a folder the site that the workflow publishes; it
+publishes nothing itself. Options: `--site <dir>` (default `out/site`),
+`--previous <dir>` (read a site built before instead of GitHub Pages),
+`--config <path>`, `--file`, `--accept-drop` and `--summary` as above, and
+`--github-output <path>` for the workflow.
 
 Work goes in `feature/<id>-<name>` branches with a pull request to `main`.
 

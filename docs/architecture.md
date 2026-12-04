@@ -42,7 +42,8 @@ al pipeline.
 | 1.2 (seguida desde el repo de la app) | Harness, contratos, declaración de fuentes, descarga, parseo, mapeo y validación de la 300276 y una base por categoría en `out/`. Nada se publica |
 | 1.3 | Las otras nueve fuentes de la v1 (ropa, vidrio con publicidad, aceite, pilas en mupis y en marquesinas y los cuatro tipos de punto limpio) y los horarios estructurados de los puntos limpios. Nada se publica |
 | 1.4 | Reglas de calidad por fuente y categoría (paso 5 de "Pasos del pipeline"): término municipal, ids y duplicados, caída frente a una referencia, avisos y limpieza de textos. Nada se publica |
-| 1.5 en adelante | Publicación en Pages, manifiesto y cron (1.5). Se siguen en `feature_list.json` y `progress/` de este repo |
+| 1.5 | Publicación en GitHub Pages (`publish-data.yml`, dos veces al día): manifiesto con la configuración remota, una base por categoría, la versión anterior de lo que falla y los ficheros de los últimos 7 días; issue `datos` si algo falla |
+| 1.6 en adelante | Se siguen en `feature_list.json` y `progress/` de este repo |
 
 ## Estructura
 
@@ -53,6 +54,13 @@ contracts/          # Contratos Zod compartidos con la app (solo importan zod)
 └── validators/     # Esquemas, con sus z.infer y funciones puras
 src/
 ├── cli.ts          # bun pipeline
+├── siteCli.ts      # bun site: monta el sitio de Pages en una carpeta
+├── site.ts         # Configuración, sitio publicado, pipeline, manifiesto y ficheros conservados
+├── publishedSite.ts  # Lee el manifiesto y el índice publicados (Pages o una carpeta)
+├── manifest.ts     # Manifiesto nuevo, con la entrada anterior de lo que falla
+├── retention.ts    # Ficheros que se conservan 7 días
+├── siteReport.ts   # Resumen de la publicación y texto del issue
+├── fetchSource.ts  # Fichero local, copia del repo o descarga de cada fuente
 ├── download.ts     # HTTPS con lista de hosts, timeout, tope y reintentos
 ├── parse.ts        # Decodificación estricta y CSV
 ├── buildPlaces.ts  # Esquema crudo → mapeo → textos limpios → contrato de lugar → término municipal; descartes y umbral
@@ -70,6 +78,7 @@ src/
 ├── sources/        # defineSource, una declaración por fuente y registry.ts
 ├── constants/      # Límites, patrones, URLs y tablas
 └── types/          # Tipos escritos a mano
+config/remote.json  # Configuración remota que se publica en el manifiesto
 fixtures/<fuente>/  # Recortes reales y copias rotas a propósito
 data/<fuente>/      # Copia incluida de una fuente que no se descarga (900003) y término municipal (300498)
 ```
@@ -82,8 +91,9 @@ La app es un repo privado. Solo depende de este repo por dos vías:
 
 - **Lo publicado** (desde la 1.5, en GitHub Pages): `v1/manifest.json`, una
   base SQLite por categoría (`v1/<categoría>.<sha256>.db`, con la tabla
-  `places` de las filas de `placeRowSchema`) y la tabla de residuos
-  (`v1/waste-guide.<sha256>.json`). La app descarga el manifiesto, baja lo
+  `places` de las filas de `placeRowSchema`) y, desde la 1.16, la tabla de
+  residuos (`v1/waste-guide.<sha256>.json`; hasta entonces `wasteGuide` es
+  opcional en el manifiesto). La app descarga el manifiesto, baja lo
   que cambió, comprueba tamaño y hash, valida cada fila con Zod y la copia
   en su propia base. Su formato está en "Contratos" (abajo).
 - **Los contratos**: la app guarda una copia de `contracts/` (sin los
@@ -203,8 +213,21 @@ añade cuentas ni secretos y la caché de 10 minutos encaja con datos que
 cambian como mucho a diario. El manifiesto y la guía de residuos usan la
 extensión `.json` (no `.geojson`) para que Pages los comprima. Las bases
 `.db` probablemente no se comprimen: vidrio pesa 1,27 MB sin gzip frente a
-317 KB con gzip. La 1.5 lo comprueba y, si es así, decide si se publican
-comprimidas y la app las descomprime. La URL base va en la configuración
+317 KB con gzip. **Decidido (Ignacio, 2026-12-04): se publican como `.db`
+sin comprimir aunque Pages no las comprima**; solo se mide.
+
+URL del manifiesto: `https://ignacio68.github.io/ecomad-data/v1/manifest.json`
+(`PAGES_BASE_URL` en `src/constants/site.ts`). Con los datos reales del
+2026-12-04 (montado en local con `bun site`), las ocho bases suman 5,6 MB y
+el manifiesto, 2,4 KB. En el peor caso, con todas las categorías cambiando
+en cada ejecución, 7 días de ficheros son 14 versiones: unos 80 MB, lejos
+de 1 GB. `bun site` falla sin publicar si el sitio pasa de 1 GB
+(`SITE_MAX_BYTES`).
+
+**Medición de Pages** (pendiente de la primera publicación real, tras el
+merge de la 1.5): `Content-Encoding` y `Cache-Control` del manifiesto y de
+una base, y sus tamaños reales, con
+`curl -sI -H 'Accept-Encoding: gzip' <URL>`. Se anota aquí. La URL base va en la configuración
 de la app, no en su código: si se pasa a Cloudflare Pages, cambia una URL. Un
 dominio propio haría el cambio invisible para las apps instaladas, pero
 cuesta dinero al año (objetivo 3): por ahora no.
@@ -215,9 +238,10 @@ los datos desde commits del repo, con una caché que no se controla.
 ## Contratos
 
 Con Zod, en `contracts/`, con sus tests (`bun test`). Son la fuente: la app
-solo guarda una copia (arriba). La 1.5 publica además su JSON Schema
-(`z.toJSONSchema`) para documentación. Los valores por defecto de la
-configuración remota son de la app.
+solo guarda una copia (arriba). Publicar además su JSON Schema
+(`z.toJSONSchema`) para documentación queda pendiente: no entró en los
+criterios de la 1.5. Los valores por defecto de la configuración remota son
+de la app.
 
 **Lugar** (modelo unificado): un `Feature` de GeoJSON. Como se publica en
 SQLite (formato elegido en la 1.0 midiendo en un móvil de gama baja), el
@@ -314,6 +338,12 @@ nunca lleguen desparejados):
 }
 ```
 
+`wasteGuide` es opcional hasta que la 1.16 publique la tabla de residuos
+(decisión de Ignacio, 2026-12-04); `datasets` es la lista de categorías
+publicadas, en orden por categoría. `sourceModifiedAt` es la fecha más
+reciente de las fuentes de la categoría; si ninguna la da (copia incluida
+en el repo o fichero local), la de la ejecución.
+
 Los ficheros de datos llevan el hash en el nombre: son inmutables y la app
 verifica lo que descarga. La serialización es determinista (filas en orden
 por id, sin fechas dentro y la base reconstruida con `VACUUM`), así que un día sin cambios produce el
@@ -342,7 +372,9 @@ apps).
   lleva `config.endOfLife: true` y un aviso de actualizar; la app conserva
   sus datos y muestra el estado "datos antiguos".
 
-**Configuración remota** (`config` dentro del manifiesto): capas
+**Configuración remota** (`config` dentro del manifiesto, versionada en
+`config/remote.json` y validada con `remoteConfigSchema` antes de nada: si
+no valida, no se publica nada): capas
 desactivadas, avisos (un texto por idioma de la app, `{ es, en }`; nivel
 `info`, `warning` o `critical` y fecha de caducidad; sin enlaces: el
 contrato rechaza `esquema://`, `www.`, `mailto:`, `tel:` y `javascript:`,
@@ -424,9 +456,9 @@ lugar. Pasos de cada ejecución:
      `--accept-drop <categoría>` (una vez por categoría; tiene que estar en
      la referencia) y el resumen la marca `accepted`. Una categoría sin
      lugares (por ejemplo, una de la referencia que no sale en esta
-     ejecución) falla siempre, también con `--accept-drop`. Desde la 1.5 la referencia será el
+     ejecución) falla siempre, también con `--accept-drop`. Desde la 1.5 la referencia es el
      manifiesto publicado y la aceptación, una entrada del workflow lanzado
-     a mano.
+     a mano (paso 6).
 
    - **Fuente fallida**, por categoría (desde la 1.5): cada fuente declara
      sus categorías (`categories`); si falla, esas categorías fallan
@@ -438,15 +470,42 @@ lugar. Pasos de cada ejecución:
    category") dice qué regla y con qué cifras, la ejecución termina con
    salida distinta de 0 y las demás categorías se generan igual. Al
    publicar, conserva su entrada anterior (paso 6).
-6. **Publicar** con `actions/deploy-pages`, que sustituye el sitio entero:
-   el manifiesto nuevo, los ficheros que referencia y los de manifiestos
-   anteriores con menos de 7 días (se obtienen del sitio publicado), para
-   que una app que leyó un manifiesto anterior no reciba un 404. Una
-   categoría que falla la calidad conserva en el manifiesto su entrada
-   anterior; la configuración y las categorías correctas se publican igual.
+6. **Publicar** con `actions/deploy-pages`, que sustituye el sitio entero.
+   `bun site` (`src/site.ts`) monta en una carpeta:
+   - El **manifiesto nuevo**, validado con `manifestV1Schema`. Una
+     categoría que falla (calidad o fuente fallida) conserva su entrada
+     anterior y su fichero; sin entrada anterior, no sale. La configuración
+     y las categorías correctas se publican igual.
+   - Solo las bases de **esta ejecución**: el pipeline escribe en una
+     carpeta temporal nueva y solo se copian las bases que acaba de
+     escribir, así que una base de otra ejecución (en `out/` o donde sea)
+     nunca se publica.
+   - Los **ficheros de manifiestos anteriores** que salieron del manifiesto
+     hace menos de 7 días, para que una app que leyó un manifiesto anterior
+     no reciba un 404. Se bajan del sitio publicado y se comprueba que su
+     contenido da el hash de su nombre.
+   - **`v1/files.json`**, el índice de los ficheros del sitio con
+     `lastListedAt`: la última vez que estaban en el manifiesto vivo. Así se
+     sabe la antigüedad de cada fichero (Pages no lista ni da fechas). Los
+     ficheros del manifiesto que se sustituye y los del nuevo quedan con la
+     fecha de esta ejecución, porque estaban vivos hasta ahora aunque el
+     manifiesto tenga días; los demás conservan la suya. Se publica lo que
+     tiene menos de 7 días. La app no lo lee: no es un contrato.
+
+   El manifiesto publicado se baja de Pages (solo HTTPS a
+   `ignacio68.github.io`, timeout y tope de 1 MiB) y es la referencia de
+   la caída (`--reference` del paso 5) y de las aceptaciones
+   (`--accept-drop`). Si no existe (404), es la primera publicación y no
+   hay referencia; si existe y no valida, o es de un esquema más nuevo, o
+   falla la descarga, la ejecución falla sin publicar. Lo mismo si falta o
+   no cuadra un fichero que el manifiesto nuevo conserva, o si el sitio
+   pasa de 1 GB. Un fichero antiguo que no se puede conservar solo sale en
+   los errores (y la ejecución termina en error), sin parar la publicación.
 7. **Informar**: resumen del job (registros por fuente, descartes,
-   diferencias con la publicación anterior). El texto que viene de los CSV
-   se escapa antes de escribirlo en el resumen o en un issue.
+   diferencias con la publicación anterior y qué versión de cada categoría
+   se publica). El texto que viene de los CSV y de las cabeceras se escapa y
+   se corta a 300 caracteres (`escapeText`) antes de escribirlo en el
+   resumen o en un issue.
 
 Si algo falla, la Action termina en error (GitHub avisa por correo) y abre
 o actualiza un issue con la etiqueta `datos`, aunque haya publicado la
@@ -454,11 +513,21 @@ configuración y las categorías correctas.
 
 **Frescura** (objetivo 2): cron dos veces al día (el de GitHub es de mejor
 esfuerzo y puede saltarse ejecuciones) y una comprobación diaria que falla
-si el `generatedAt` publicado tiene más de 36 h.
+si el `generatedAt` publicado tiene más de 36 h. Esa comprobación no vive
+en este repo sino en uno privado, al que no se aplica la regla de los 60
+días (decisión de Ignacio, 2026-12-04). GitHub desactiva un workflow
+programado tras 60 días sin actividad en un repo público: el de datos se
+vuelve a activar por API en cada ejecución (job `keepalive`).
 
-Workflow con `schedule` y `workflow_dispatch`, nunca en PR; actions fijadas
-por SHA; permisos `contents: read`, `pages: write`, `id-token: write` e
-`issues: write`; sin secretos. Dependencias instaladas con
-`--ignore-scripts`. Tests con ficheros de referencia reales recortados y con
+Workflow `.github/workflows/publish-data.yml`, con `schedule` y
+`workflow_dispatch` (entrada `accept_drop`: categorías separadas por
+espacios, cada una un `--accept-drop`), nunca en PR; concurrencia que
+impide dos ejecuciones a la vez; actions fijadas por SHA; sin secretos;
+dependencias instaladas con `--ignore-scripts`. Los permisos van por job,
+cada uno con lo mínimo: `build` (pipeline y sitio) `contents: read`;
+`deploy` `pages: write` e `id-token: write`; `report` (issue) `issues:
+write`; `keepalive` `actions: write`. Si falla una fuente, una categoría o
+la publicación, el job falla (GitHub avisa por correo) y `report` abre un
+issue con la etiqueta `datos` o comenta en el que ya está abierto. Tests con ficheros de referencia reales recortados y con
 copias rotas a propósito (codificación, columnas cambiadas, coordenadas
 fuera, ids repetidos, caída del 30 % en una categoría).
