@@ -1,9 +1,23 @@
-import { LINE_BREAKS, MARKDOWN_SPECIAL } from './constants/summary'
+import {
+	ELLIPSIS,
+	LINE_BREAKS,
+	MARKDOWN_SPECIAL,
+	TEXT_MAX_LENGTH,
+} from './constants/summary'
 import type { PipelineResult } from './types/pipeline'
 
-// Text that may come from a CSV never reaches the summary unescaped.
+// Code points, so a cut never splits a surrogate pair.
+const truncate = (text: string) => {
+	const characters = [...text]
+	return characters.length > TEXT_MAX_LENGTH
+		? `${characters.slice(0, TEXT_MAX_LENGTH).join('')}${ELLIPSIS}`
+		: text
+}
+
+// Text that may come from a CSV never reaches the summary or an issue
+// unescaped or unbounded.
 export const escapeText = (text: string) =>
-	text
+	truncate(text)
 		.replace(LINE_BREAKS, ' ')
 		.replace(MARKDOWN_SPECIAL, character => `&#${character.charCodeAt(0)};`)
 

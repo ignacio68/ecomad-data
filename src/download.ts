@@ -21,8 +21,8 @@ import type { Download, DownloadOptions, Fetcher } from './types/download'
 
 class RetryableError extends DownloadError {}
 
-const checkUrl = (url: URL) => {
-	if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.hostname)) {
+const checkUrl = (url: URL, allowedHosts: ReadonlySet<string>) => {
+	if (url.protocol !== 'https:' || !allowedHosts.has(url.hostname)) {
 		throw new DownloadError(`URL not allowed: ${url.origin}`)
 	}
 	if (url.username || url.password || url.port) {
@@ -60,11 +60,12 @@ const fetchOnce = async (
 	startUrl: string,
 	fetcher: Fetcher,
 	timeoutMs: number,
+	allowedHosts: ReadonlySet<string>,
 ) => {
 	let url = new URL(startUrl)
 	const signal = AbortSignal.timeout(timeoutMs)
 	for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
-		checkUrl(url)
+		checkUrl(url, allowedHosts)
 		let response: Response
 		try {
 			response = await fetcher(url.href, {
@@ -109,11 +110,12 @@ export const download = async (
 		sleep = wait,
 		maxBytes = SOURCE_MAX_BYTES,
 		timeoutMs = DOWNLOAD_TIMEOUT_MS,
+		allowedHosts = ALLOWED_HOSTS,
 	}: DownloadOptions = {},
 ): Promise<Download> => {
 	for (let attempt = 1; ; attempt++) {
 		try {
-			const result = await fetchOnce(url, fetcher, timeoutMs)
+			const result = await fetchOnce(url, fetcher, timeoutMs, allowedHosts)
 			let bytes: Uint8Array
 			try {
 				bytes = await readBody(result.response, maxBytes)

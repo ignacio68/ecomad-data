@@ -58,6 +58,20 @@ describe('download', () => {
 		expect(calls).toHaveLength(0)
 	})
 
+	it('takes other allowed hosts instead of the portal', async () => {
+		const { fetcher, calls } = fakeFetch(() => new Response('abc'))
+		const allowedHosts = new Set(['example.github.io'])
+		const result = await download('https://example.github.io/v1/a.json', {
+			fetcher,
+			allowedHosts,
+		})
+		expect(result.status).toBe(200)
+		await expect(download(URL_OK, { fetcher, allowedHosts })).rejects.toThrow(
+			'URL not allowed',
+		)
+		expect(calls).toHaveLength(1)
+	})
+
 	it('follows redirects inside the allowed hosts', async () => {
 		const { fetcher, calls } = fakeFetch(url =>
 			url === URL_OK ? redirect('/files/data.csv') : new Response('abc'),

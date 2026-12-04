@@ -3,6 +3,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { MANIFEST_MAX_BYTES } from './constants/site'
 import { download, sha256Hex, sourceModifiedAt } from './download'
 import { runPipeline } from './pipeline'
 import { checkAcceptDrop, referenceCounts } from './reference'
@@ -57,9 +58,17 @@ const fetchSource = async (source: Source): Promise<FetchedSource> => {
 	}
 }
 
+const readReference = async (path: string) => {
+	const file = Bun.file(path)
+	if (file.size > MANIFEST_MAX_BYTES) {
+		throw new Error(`Reference larger than ${MANIFEST_MAX_BYTES} bytes`)
+	}
+	return referenceCounts(await file.json())
+}
+
 const readOptions = async () => {
 	const counts = values.reference
-		? referenceCounts(await Bun.file(values.reference).json())
+		? await readReference(values.reference)
 		: new Map<string, number>()
 	const acceptDrop = new Set(values['accept-drop'])
 	checkAcceptDrop(acceptDrop, counts)
