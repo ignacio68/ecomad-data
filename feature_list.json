@@ -79,7 +79,7 @@
 				"Pruebas: tests de construcción del manifiesto, referencia, conservación y texto del issue, con ficheros de referencia; un script monta el sitio en local sin publicar. La primera ejecución real se lanza a mano tras el merge, con Pages activado en Settings (Source: GitHub Actions) por Ignacio; si falla, se arregla en una rama fix/",
 				"Cierre: revisión de seguridad con docs/security.md, skill pre-pr, ./init.sh en verde y veredicto del subagente reviewer en progress/review_1.5.md"
 			],
-			"status": "in_progress"
+			"status": "done"
 		}
 	]
 }
