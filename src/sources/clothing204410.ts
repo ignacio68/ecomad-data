@@ -64,7 +64,7 @@ export const clothing204410 = defineSource({
 	format: 'csv',
 	encoding: 'utf-8',
 	delimiter: ';',
-	decimalColumns: { LATITUD: ',', LONGITUD: ',' },
+	decimalColumns: { LATITUD: 'either', LONGITUD: 'either' },
 	rowSchema,
 	mapRows,
 })

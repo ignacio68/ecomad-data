@@ -106,7 +106,7 @@ Todas en [datos.madrid.es](https://datos.madrid.es) (CKAN), licencia CC BY
 | Capa | Dataset (`<id>`) | Formato | Frecuencia declarada (última) | Registros |
 | --- | --- | --- | --- | --- |
 | Papel, envases, vidrio, orgánica y resto | `300276-0-contenedor-papel-carton-todos` | CSV UTF-8 con BOM, `;`, coma decimal | Anual (16-10-2026) | 44.245 filas, una por unidad; 14.335 ubicaciones (`Código Situado`) |
-| Ropa | `204410-0-contenedores-ropa` | CSV UTF-8 con BOM, `;`, coma decimal, campos multilínea | Trimestral (18-11-2026) | 570 |
+| Ropa | `204410-0-contenedores-ropa` | CSV UTF-8 con BOM, `;`, punto decimal (coma hasta el 2026-12-04), campos multilínea | Trimestral (04-12-2026) | 570 |
 | Vidrio con publicidad | `300232-0-contenedores-vidrio-publicidad` | CSV UTF-8 con BOM, `;`, punto decimal | Mensual (30-09-2026) | 190 |
 | Aceite | `300196-0-contenedor-aceitevegetal-usado` | CSV **ISO-8859-1** (la cabecera HTTP dice UTF-8), `;`, coma decimal | Trimestral (06-10-2026) | 122 |
 | Pilas en mupis | `300384-0-mupi-pilas` | CSV UTF-8 con BOM, `;`, punto decimal | Mensual (30-09-2026) | 400 |
@@ -129,7 +129,8 @@ pipeline:
   comprobación es la contraria: un fichero declarado windows-1252 que
   decodifica como UTF-8 con caracteres no ASCII falla (300196 y 200284).
 - **Decimales por columna**: coma, punto o, si la columna mezcla los dos
-  entre filas (`300101`), cualquiera de los dos (`either`). Los espacios
+  entre filas (`300101`) o ha cambiado de una versión a otra (`204410`,
+  el 2026-12-04), cualquiera de los dos (`either`). Los espacios
   alrededor del número se ignoran (dos filas de `300198`).
 - **Una fila por unidad**: en `300276`, 16.619 filas repiten tipo y
   coordenadas (hasta 7 contenedores iguales en el mismo sitio). El pipeline
