@@ -103,7 +103,8 @@ export const manifestV1Schema = z.object({
 		.array(datasetSchema)
 		.max(DATASETS_MAX_COUNT)
 		.refine(hasUniqueCategories, { message: 'Repeated dataset category' }),
-	wasteGuide: wasteGuideFileSchema,
+	// Optional until the waste guide is published (1.16).
+	wasteGuide: wasteGuideFileSchema.optional(),
 	config: remoteConfigSchema,
 })
 
