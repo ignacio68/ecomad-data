@@ -1,4 +1,7 @@
-import type { ManifestV1 } from '../../contracts/validators/manifestValidators'
+import type {
+	ManifestV1,
+	RemoteConfig,
+} from '../../contracts/validators/manifestValidators'
 import type { FetchedSource, PipelineResult } from './pipeline'
 import type { Source } from './source'
 
@@ -44,4 +47,21 @@ export interface SiteBuild {
 	// Older files that could not be kept; the new manifest has all its files.
 	errors: string[]
 	failed: boolean
+}
+
+export interface ManifestInput {
+	generatedAt: string
+	config: RemoteConfig
+	pipeline: PipelineResult
+	previous: ManifestV1 | null
+}
+
+export interface AssembleInput {
+	siteDir: string
+	generatedAt: Date
+	config: RemoteConfig
+	readPublished: ReadSiteFile
+	previous: PublishedSite
+	pipeline: PipelineResult
+	siteMaxBytes: number
 }

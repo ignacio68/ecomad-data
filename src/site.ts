@@ -4,10 +4,7 @@ import {
 	DATASET_MAX_BYTES,
 	DATASET_PATH_PATTERN,
 } from '../contracts/constants/manifest'
-import {
-	type RemoteConfig,
-	remoteConfigSchema,
-} from '../contracts/validators/manifestValidators'
+import { remoteConfigSchema } from '../contracts/validators/manifestValidators'
 import {
 	FILES_INDEX_PATH,
 	MANIFEST_PATH,
@@ -21,10 +18,9 @@ import { runPipeline } from './pipeline'
 import { readPublishedSite } from './publishedSite'
 import { checkAcceptDrop, countsOf } from './reference'
 import { retainedFiles } from './retention'
-import type { PipelineResult } from './types/pipeline'
 import type {
+	AssembleInput,
 	PublishedFile,
-	PublishedSite,
 	ReadSiteFile,
 	SiteBuild,
 	SiteOptions,
@@ -60,16 +56,6 @@ const clearSiteDir = (siteDir: string) => {
 
 const errorMessage = (error: unknown) =>
 	error instanceof Error ? error.message : 'Unknown error'
-
-interface AssembleInput {
-	siteDir: string
-	generatedAt: Date
-	config: RemoteConfig
-	readPublished: ReadSiteFile
-	previous: PublishedSite
-	pipeline: PipelineResult
-	siteMaxBytes: number
-}
 
 const assembleSite = async ({
 	siteDir,

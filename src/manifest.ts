@@ -2,20 +2,12 @@ import { MANIFEST_SCHEMA_VERSION } from '../contracts/constants/manifest'
 import {
 	type ManifestV1,
 	manifestV1Schema,
-	type RemoteConfig,
 } from '../contracts/validators/manifestValidators'
 import { SITE_VERSION_DIR } from './constants/site'
-import type { PipelineResult } from './types/pipeline'
+import type { ManifestInput } from './types/site'
 
 export const datasetPath = (category: string, sha256: string) =>
 	`${SITE_VERSION_DIR}/${category}.${sha256}.db`
-
-interface ManifestInput {
-	generatedAt: string
-	config: RemoteConfig
-	pipeline: PipelineResult
-	previous: ManifestV1 | null
-}
 
 // A category without a database this run (failed) keeps its previous entry,
 // if it has one. Without a source date (copies in the repo, local files),
