@@ -11,10 +11,10 @@ en `progress/history.md`.
 
 ## Siguiente paso
 
-Primera publicación: Ignacio activa Pages (Settings → Pages → Source:
-GitHub Actions) y se lanza `gh workflow run publish-data.yml`. Después,
-medición de Pages (criterio 7 de la 1.5, `docs/architecture.md`) y
-comprobar que `keepalive` funciona con el `GITHUB_TOKEN`.
+Primera publicación hecha el 2026-12-04 (ejecución 47324705112): nueve
+categorías, `keepalive` en verde y medición de Pages en
+`docs/architecture.md`. Siguiente: el cron sigue solo; la comprobación de
+frescura vive fuera de este repo.
 
 ## Última verificación
 

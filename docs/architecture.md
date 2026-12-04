@@ -204,7 +204,7 @@ al abrir la app.
 | --- | --- | --- | --- | --- |
 | Coste | 0 € en repo público | 0 € | 0 € en el plan gratuito; con R2, `r2.dev` no es para producción y exige dominio propio (de pago) | 0 € |
 | Límites | 1 GB de sitio, 100 GB/mes de tráfico (límite blando), 10 despliegues/h | Sin CDN propio: redirige a otro host de GitHub | Pages: 20.000 ficheros, 25 MiB por fichero; R2: 10 GB y cuota mensual de operaciones | Solo repos públicos o npm; ficheros de hasta 20 MB; caché de ramas de hasta 7 días |
-| Caché | `max-age=600` fijo, ETag; gzip para `.json` (comprobar en la 1.5 que lo aplica) | Sin control | Cabeceras propias (`_headers`) | Purga limitada |
+| Caché | `max-age=600` fijo, ETag; gzip para `.json` y también para `.db` (medido el 2026-12-04) | Sin control | Cabeceras propias (`_headers`) | Purga limitada |
 | Cuenta y secretos | Ninguno nuevo (`pages: write` + `id-token: write`) | Ninguno nuevo | Cuenta de Cloudflare y un token como secreto | Ninguno |
 | Privacidad | GitHub ve IP y hora de cada descarga | Igual | Cloudflare ve IP y hora | jsDelivr y sus CDN ven IP y hora |
 
@@ -212,9 +212,9 @@ al abrir la app.
 añade cuentas ni secretos y la caché de 10 minutos encaja con datos que
 cambian como mucho a diario. El manifiesto y la guía de residuos usan la
 extensión `.json` (no `.geojson`) para que Pages los comprima. Las bases
-`.db` probablemente no se comprimen: vidrio pesa 1,27 MB sin gzip frente a
-317 KB con gzip. **Decidido (Ignacio, 2026-12-04): se publican como `.db`
-sin comprimir aunque Pages no las comprima**; solo se mide.
+`.db` se publican sin comprimir (**decidido por Ignacio el 2026-12-04**,
+aunque Pages no las comprimiera); la medición de abajo muestra que Pages
+también las sirve con gzip.
 
 URL del manifiesto: `https://ignacio68.github.io/ecomad-data/v1/manifest.json`
 (`PAGES_BASE_URL` en `src/constants/site.ts`). Con los datos reales del
@@ -224,10 +224,23 @@ en cada ejecución, 7 días de ficheros son 14 versiones: unos 80 MB, lejos
 de 1 GB. `bun site` falla sin publicar si el sitio pasa de 1 GB
 (`SITE_MAX_BYTES`).
 
-**Medición de Pages** (pendiente de la primera publicación real, tras el
-merge de la 1.5): `Content-Encoding` y `Cache-Control` del manifiesto y de
-una base, y sus tamaños reales, con
-`curl -sI -H 'Accept-Encoding: gzip' <URL>`. Se anota aquí. La URL base va en la configuración
+**Medición de Pages** (primera publicación real, 2026-12-04, ejecución
+47324705112; `curl -H 'Accept-Encoding: gzip' <URL>`):
+
+- Manifiesto: `application/json`, `Content-Encoding: gzip`,
+  `Cache-Control: max-age=600` y ETag; 881 bytes transferidos.
+- Bases: `application/octet-stream`, y **Pages también las comprime con
+  gzip** cuando el cliente lo pide. Vidrio: 1.073.152 bytes, 297.798
+  transferidos; descomprimida, su SHA-256 es el del nombre. Sin
+  `Accept-Encoding` llega entera. Las nueve bases (ropa ya publicada) suman
+  5.758.976 bytes y 1.554.437 con gzip (27 %). Publicarlas sin comprimir no
+  cuesta tráfico si el cliente pide gzip; `bytes` y `sha256` son siempre
+  los del fichero descomprimido. Que la descarga de la app pida gzip y lo
+  descomprima en iOS y en Android se comprueba en la sincronización.
+- El job `keepalive` reactiva el workflow con el `GITHUB_TOKEN` (en verde
+  en la misma ejecución).
+
+La URL base va en la configuración
 de la app, no en su código: si se pasa a Cloudflare Pages, cambia una URL. Un
 dominio propio haría el cambio invisible para las apps instaladas, pero
 cuesta dinero al año (objetivo 3): por ahora no.
