@@ -73,6 +73,9 @@ Un fichero por fuente: `src/sources/<nombre><id>.ts` (p. ej.
 - `id`: el número del dataset (`'204410'`); es el prefijo de los ids de
   lugar y `properties.source` (`^[a-z0-9][a-z0-9_-]*$`).
 - `datasetId`, `resourceId`, `format: 'csv'`, `encoding`, `delimiter`.
+- `categories`: todas las categorías que pueden tener sus lugares. Un
+  lugar de otra categoría hace fallar la fuente, y si la fuente falla esas
+  categorías fallan y conservan su última publicación.
 - `decimalColumns`: las columnas numéricas que se usan (latitud y
   longitud; las UTM se quedan como texto si no se usan), con su separador o
   `'either'`. Un valor que no encaja se queda como texto y la fila no pasa

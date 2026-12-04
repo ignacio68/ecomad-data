@@ -18,12 +18,18 @@ export interface ParsedCsv {
 	records: Record<string, unknown>[]
 }
 
-export interface CategoryDatabase {
+export interface WrittenDatabase {
 	category: string
+	layer: string
 	path: string
 	count: number
 	bytes: number
 	sha256: string
+}
+
+export interface CategoryDatabase extends WrittenDatabase {
+	// Latest modification date of the sources of the category, if any gives it.
+	sourceModifiedAt: string | null
 }
 
 export interface FetchedSource {

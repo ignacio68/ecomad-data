@@ -6,6 +6,7 @@ const format = {
 	id: 'test',
 	datasetId: 'test-dataset',
 	format: 'csv',
+	categories: ['glass'],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: {},

@@ -1,14 +1,12 @@
 // bun pipeline [--out <dir>] [--file <sourceId>=<path>]... [--summary <path>]
 //   [--reference <manifest.json>] [--accept-drop <category>]...
 import { appendFileSync, mkdirSync } from 'node:fs'
-import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { download, sha256Hex, sourceModifiedAt } from './download'
+import { MANIFEST_MAX_BYTES } from './constants/site'
+import { parseLocalFiles, sourceFetcher } from './fetchSource'
 import { runPipeline } from './pipeline'
 import { checkAcceptDrop, referenceCounts } from './reference'
 import { SOURCES } from './sources/registry'
-import type { FetchedSource } from './types/pipeline'
-import type { Source } from './types/source'
 import { formatSummary } from './summary'
 
 const { values } = parseArgs({
@@ -21,45 +19,19 @@ const { values } = parseArgs({
 	},
 })
 
-const localFiles = new Map(
-	values.file.map(entry => {
-		const separator = entry.indexOf('=')
-		if (separator < 1) throw new Error(`Invalid --file ${entry}`)
-		return [entry.slice(0, separator), entry.slice(separator + 1)]
-	}),
-)
+const fetchSource = sourceFetcher(parseLocalFiles(values.file))
 
-const readLocalFile = async (path: string): Promise<FetchedSource> => {
-	const bytes = await Bun.file(path).bytes()
-	return {
-		httpStatus: null,
-		bytes,
-		sha256: sha256Hex(bytes),
-		sourceModifiedAt: null,
+const readReference = async (path: string) => {
+	const file = Bun.file(path)
+	if (file.size > MANIFEST_MAX_BYTES) {
+		throw new Error(`Reference larger than ${MANIFEST_MAX_BYTES} bytes`)
 	}
-}
-
-const fetchSource = async (source: Source): Promise<FetchedSource> => {
-	const localPath = localFiles.get(source.id)
-	if (localPath) return readLocalFile(localPath)
-	if (source.origin === 'bundled') {
-		return readLocalFile(join(import.meta.dir, '..', source.bundledPath))
-	}
-	const result = await download(source.downloadUrl)
-	return {
-		httpStatus: result.status,
-		bytes: result.bytes,
-		sha256: result.sha256,
-		sourceModifiedAt: await sourceModifiedAt(
-			result.lastModified,
-			source.resourceShowUrl,
-		),
-	}
+	return referenceCounts(await file.json())
 }
 
 const readOptions = async () => {
 	const counts = values.reference
-		? referenceCounts(await Bun.file(values.reference).json())
+		? await readReference(values.reference)
 		: new Map<string, number>()
 	const acceptDrop = new Set(values['accept-drop'])
 	checkAcceptDrop(acceptDrop, counts)

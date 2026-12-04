@@ -21,6 +21,7 @@ const source = defineSource({
 	datasetId: 'test-dataset',
 	resourceId: 'test-resource',
 	format: 'csv',
+	categories: ['glass'],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: {},
@@ -157,6 +158,12 @@ describe('buildPlaces', () => {
 	it('fails the source when more than 2 % of the rows are discarded', () => {
 		const records = [...validRecords(97), ...validRecords(3).map(() => ({}))]
 		expect(() => buildPlaces(source, records)).toThrow(SourceError)
+	})
+
+	it('fails the source when a place has a category it does not declare', () => {
+		expect(() =>
+			buildPlaces({ ...source, categories: ['paper'] }, validRecords(1)),
+		).toThrow(new SourceError('Category glass is not declared by the source'))
 	})
 
 	it('fails a source with no rows', () => {

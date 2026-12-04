@@ -48,6 +48,12 @@ export const buildPlaces = (
 			invalidPlaceRows += rowPositions.length
 			continue
 		}
+		const { category } = parsed.data.properties
+		if (!source.categories.includes(category)) {
+			throw new SourceError(
+				`Category ${category} is not declared by the source`,
+			)
+		}
 		if (!isPlaceInsideMadrid(parsed.data)) {
 			outsideRows += rowPositions.length
 			continue

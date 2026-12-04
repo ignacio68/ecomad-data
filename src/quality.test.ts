@@ -99,7 +99,7 @@ describe('checkCategories', () => {
 		const [glass] = checkCategories(
 			[
 				place('test:c'),
-				place('other:b'),
+				place('test:b'),
 				place('test:a', { address: 'CALLE MAYOR, 2' }),
 				...places(1),
 			],
@@ -108,10 +108,20 @@ describe('checkCategories', () => {
 		expect(glass.error).toBeNull()
 		expect(glass.duplicates).toBe(1)
 		expect(glass.places.map(({ id }) => id)).toEqual([
-			'other:b',
 			'test:a',
+			'test:b',
 			'test:glass0',
 		])
+	})
+
+	it('keeps places of two sources with the same coordinates and address', () => {
+		const [glass] = checkCategories(
+			[place('test:a'), place('other:a')],
+			NO_REFERENCE,
+		)
+		expect(glass.duplicates).toBe(0)
+		expect(glass.places.map(({ id }) => id)).toEqual(['other:a', 'test:a'])
+		expect(glass.warnings).toEqual(['other:a, test:a: same coordinates'])
 	})
 
 	it('gives the same places whatever the input order', () => {
@@ -141,6 +151,22 @@ describe('checkCategories', () => {
 		)
 		expect(glass.error).toBeNull()
 		expect(glass.warnings).toEqual(['test:a, test:b, test:c: same coordinates'])
+	})
+
+	it('fails the categories of a failed source, with places or without', () => {
+		const result = checkCategories(
+			[...places(2), ...places(2, 'paper')],
+			NO_REFERENCE,
+			new Map([
+				['glass', ['300232']],
+				['clothing', ['204410']],
+			]),
+		)
+		expect(result.map(({ category, error }) => [category, error])).toEqual([
+			['clothing', 'Failed sources: 204410; No places'],
+			['glass', 'Failed sources: 300232'],
+			['paper', null],
+		])
 	})
 
 	describe('against a reference', () => {

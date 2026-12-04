@@ -5,6 +5,8 @@ export interface DownloadOptions {
 	sleep?: (ms: number) => Promise<void>
 	maxBytes?: number
 	timeoutMs?: number
+	// Hosts the URL and every redirect may go to; the portal by default.
+	allowedHosts?: ReadonlySet<string>
 }
 
 export interface Download {

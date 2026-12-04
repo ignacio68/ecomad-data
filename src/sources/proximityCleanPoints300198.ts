@@ -151,6 +151,7 @@ export const proximityCleanPoints300198 = defineSource({
 	datasetId: '300198-0-puntos-proximidad',
 	resourceId: '300198-1-puntos-proximidad-csv',
 	format: 'csv',
+	categories: [CLEAN_POINT_CATEGORY],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: { LATITUD: '.', LONGITUD: '.' },

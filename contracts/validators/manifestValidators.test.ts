@@ -71,6 +71,11 @@ describe('parseManifest', () => {
 		})
 	})
 
+	it('accepts a v1 manifest without wasteGuide', () => {
+		const { wasteGuide: _, ...manifest } = validManifest()
+		expect(parseManifest(manifest)).toEqual({ status: 'valid', manifest })
+	})
+
 	it('accepts a v1 manifest with unknown fields, layers and categories', () => {
 		const manifest = {
 			...validManifest(),
@@ -118,7 +123,7 @@ describe('manifestV1Schema', () => {
 		['an invalid generatedAt', { generatedAt: '01/12/2026' }],
 		['no datasets', { datasets: undefined }],
 		['repeated categories', { datasets: [validDataset(), validDataset()] }],
-		['no wasteGuide', { wasteGuide: undefined }],
+		['a null wasteGuide', { wasteGuide: null }],
 		[
 			'a wasteGuide path with another hash',
 			{

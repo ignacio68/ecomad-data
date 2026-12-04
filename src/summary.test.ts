@@ -7,6 +7,17 @@ describe('escapeText', () => {
 			'&#60;img src=x&#62;&#124;&#91;a&#93;(b) &#42;&#42;c&#42;&#42;',
 		)
 	})
+
+	it('escapes @ so an issue never mentions an account', () => {
+		expect(escapeText('@team')).toBe('&#64;team')
+	})
+
+	it('cuts a long text, such as a header error, at 300 characters', () => {
+		const header = `missing: ${'Columna'.repeat(100)}`
+		const escaped = escapeText(header)
+		expect(escaped).toBe(`${header.slice(0, 300)}…`)
+		expect(escapeText('é'.repeat(300))).toBe('é'.repeat(300))
+	})
 })
 
 describe('formatSummary', () => {
@@ -17,10 +28,12 @@ describe('formatSummary', () => {
 			databases: [
 				{
 					category: 'glass',
+					layer: 'recycling',
 					path: 'out/glass.db',
 					count: 2,
 					bytes: 4096,
 					sha256: 'f'.repeat(64),
+					sourceModifiedAt: null,
 				},
 			],
 			reports: [

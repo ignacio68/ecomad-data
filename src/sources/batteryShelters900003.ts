@@ -71,6 +71,7 @@ export const batteryShelters900003 = defineBundledSource({
 	datasetId: '900003-0-contenedores-pilas-marquesinas',
 	bundledPath: 'data/900003/marquesinas-pilas.csv',
 	format: 'csv',
+	categories: [CATEGORY],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: { Longitud: '.', Latitud: '.' },

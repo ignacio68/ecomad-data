@@ -57,6 +57,7 @@ export const batteryMupis300384 = defineSource({
 	datasetId: '300384-0-mupi-pilas',
 	resourceId: '300384-0-mupi-pilas-csv',
 	format: 'csv',
+	categories: [CATEGORY],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: { LONGITUD: '.', LATITUD: '.' },

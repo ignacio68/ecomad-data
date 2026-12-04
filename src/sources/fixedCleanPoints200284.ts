@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cleanPoint } from '../cleanPoints'
+import { CLEAN_POINT_CATEGORY } from '../constants/cleanPoints'
 import { MISSING_OPENING_HOURS } from '../constants/openingHours'
 import { firstBy, groupBy } from '../grouping'
 import {
@@ -134,6 +135,7 @@ export const fixedCleanPoints200284 = defineSource({
 	datasetId: '200284-0-puntos-limpios-fijos',
 	resourceId: '200284-0-puntos-limpios-fijos-csv',
 	format: 'csv',
+	categories: [CLEAN_POINT_CATEGORY],
 	encoding: 'windows-1252',
 	delimiter: ';',
 	decimalColumns: { LATITUD: '.', LONGITUD: '.' },

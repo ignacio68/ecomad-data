@@ -12,6 +12,7 @@ src/constants/  src/types/                # Constantes y tipos del pipeline
 src/sources/                              # defineSource, una fuente por fichero y registry.ts
 fixtures/<fuente>/                        # Ficheros de referencia y copias rotas
 data/<fuente>/                            # Copia incluida de una fuente que no se descarga, con su README
+config/remote.json                        # Configuración remota que se publica en el manifiesto
 scripts/                                  # Scripts del harness (bash)
 ```
 

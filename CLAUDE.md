@@ -2,8 +2,8 @@
 
 ecomad-data: pipeline de datos de Ecomad, una app móvil (repo privado) que
 localiza servicios ecológicos de Madrid. Baja los datos abiertos de
-datos.madrid.es, los valida con Zod y genera una base SQLite por categoría;
-en la 1.5 los publicará en GitHub Pages. También es la fuente de los
+datos.madrid.es, los valida con Zod, genera una base SQLite por categoría y
+los publica en GitHub Pages con un manifiesto. También es la fuente de los
 contratos Zod que copia la app.
 
 Qué leer y cuándo: [AGENTS.md](AGENTS.md).
@@ -30,6 +30,8 @@ bun test                       # Todos los tests
 bun test <ruta>                # Un fichero o carpeta
 bun pipeline                   # Descarga las fuentes y escribe out/<categoría>.db
 bun pipeline --file 300276=fixtures/300276/reference.csv   # Desde un fichero local
+bun site                       # Monta en out/site el sitio de Pages, sin publicar
+bun site --site out/b --previous out/site   # Segunda ejecución sobre un sitio montado antes
 ```
 
 ## Reglas duras

@@ -83,6 +83,7 @@ export const mobile24hCleanPoints900026 = defineSource({
 	datasetId: '900026-0-puntos-limpios-residuos',
 	resourceId: '900026-0-puntos-limpios-residuos-csv',
 	format: 'csv',
+	categories: [CLEAN_POINT_CATEGORY],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: { LATITUD: ',', LONGITUD: ',' },

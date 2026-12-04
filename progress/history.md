@@ -2,6 +2,39 @@
 
 Una entrada por feature cerrada, con sus decisiones. La más reciente arriba.
 
+## 1.5 — Publicación en GitHub Pages (2026-12-04)
+
+Aprobada por el `reviewer` en la segunda ronda (`progress/review_1.5.md`).
+
+- Workflow `publish-data.yml`: cron dos veces al día y `workflow_dispatch`
+  con `accept_drop`; actions fijadas por SHA, permisos por job, sin
+  secretos, `--ignore-scripts` y concurrencia sin cancelar. El sitio se
+  monta en el runner con `bun site` y se publica con `deploy-pages`.
+- Manifiesto `v1/manifest.json` y una base `.db` sin comprimir por
+  categoría (Ignacio); configuración remota de `config/remote.json`,
+  validada antes de publicar.
+- `wasteGuide` pasa a opcional en el contrato (Ignacio); la tabla de
+  residuos va con la 1.16 y la app vuelve a fijar su copia en la 1.7.
+- **La referencia la descarga `bun site`** con `download` (hosts, tope de
+  1 MiB y timeout), no un paso del workflow (criterio 4 cambiado, Ignacio).
+  Un 404 es la primera publicación.
+- **Una fuente que falla hace fallar todas sus categorías**, que conservan
+  su versión publicada (Ignacio): mejor datos de unos días que una categoría
+  sin una fuente. También en `bun pipeline`; `--accept-drop` no lo salta.
+  Campo `categories` en las diez fuentes.
+- Conservación de 7 días con el índice `v1/files.json` (`lastListedAt`);
+  cada fichero conservado se comprueba contra el hash de su nombre.
+- Duplicado exacto solo dentro de una fuente: dos fuentes de una categoría
+  son dos servicios.
+- Fallos: un único issue con la etiqueta `datos`; textos de fuentes y
+  cabeceras escapados (también `@`) y cortados a 300 caracteres.
+- 60 días: el job `keepalive` reactiva el workflow por API; la
+  comprobación diaria de frescura vive en un repo privado (Ignacio).
+- 204410 cambió a punto decimal el 2026-12-04: arreglado antes en
+  `fix/clothing-decimal-separator` (PR #10) con `'either'`.
+- Tras el merge: activar Pages, primera ejecución a mano, medición de
+  Pages (criterio 7) y comprobar `keepalive` con el `GITHUB_TOKEN`.
+
 ## 1.4 — Reglas de calidad (2026-12-03)
 
 Aprobada por el `reviewer` en la segunda ronda (`progress/review_1.4.md`).

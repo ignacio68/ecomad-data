@@ -46,12 +46,17 @@ const positionKey = (place: Place) => {
 	return JSON.stringify([lng, lat, geometry])
 }
 
-// Same coordinates and address: one place is kept, the one with the
-// smallest id.
+// Same source, coordinates and address: one place is kept, the one with
+// the smallest id. Places of two sources are two services (a glass
+// container with advertising is not the standard one): both stay.
 const withoutExactDuplicates = (places: readonly Place[]) =>
 	[
 		...groupBy(places, place =>
-			JSON.stringify([positionKey(place), place.properties.address]),
+			JSON.stringify([
+				place.properties.source,
+				positionKey(place),
+				place.properties.address,
+			]),
 		).values(),
 	].map(group => firstBy(group, ({ id }) => [id]))
 
@@ -91,12 +96,16 @@ const checkCategory = (
 	category: string,
 	places: readonly Place[],
 	{ referenceCounts, acceptDrop }: CategoryOptions,
+	failedSources: readonly string[],
 ): CategoryQuality => {
 	const referenceCount = referenceCounts.get(category) ?? null
 	const repeated = repeatedIds(places)
 	const kept = withoutExactDuplicates(places).sort(byId)
 	const drop = dropCheck(kept.length, referenceCount, acceptDrop.has(category))
 	const errors = [
+		...(failedSources.length > 0
+			? [`Failed sources: ${failedSources.join(', ')}`]
+			: []),
 		...(repeated.length > 0
 			? [`${repeated.length} repeated ids (first: ${repeated[0]})`]
 			: []),
@@ -114,16 +123,28 @@ const checkCategory = (
 	}
 }
 
-// Every category with places or in the reference, in code unit order.
+// Every category with places, in the reference or of a failed source, in
+// code unit order. A category of a failed source fails: publishing it
+// without that source would hide the failure.
 export const checkCategories = (
 	places: readonly Place[],
 	options: CategoryOptions,
+	failedSourcesByCategory: ReadonlyMap<string, readonly string[]> = new Map(),
 ): CategoryQuality[] => {
 	const byCategory = groupBy(places, place => place.properties.category)
 	const categories = [
-		...new Set([...byCategory.keys(), ...options.referenceCounts.keys()]),
+		...new Set([
+			...byCategory.keys(),
+			...options.referenceCounts.keys(),
+			...failedSourcesByCategory.keys(),
+		]),
 	].sort()
 	return categories.map(category =>
-		checkCategory(category, byCategory.get(category) ?? [], options),
+		checkCategory(
+			category,
+			byCategory.get(category) ?? [],
+			options,
+			failedSourcesByCategory.get(category) ?? [],
+		),
 	)
 }

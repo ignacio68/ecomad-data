@@ -12,6 +12,7 @@ const source = defineSource({
 	datasetId: 'test-dataset',
 	resourceId: 'test-resource',
 	format: 'csv',
+	categories: ['glass'],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: { Lat: ',', Lng: '.' },

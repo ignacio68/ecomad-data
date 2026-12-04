@@ -87,6 +87,7 @@ export const containers300276 = defineSource({
 	datasetId: '300276-0-contenedor-papel-carton-todos',
 	resourceId: '300276-0-contenedor-papel-carton-todos-csv',
 	format: 'csv',
+	categories: Object.values(CATEGORY_BY_CONTAINER_TYPE),
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: {

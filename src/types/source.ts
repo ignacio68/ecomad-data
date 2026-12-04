@@ -20,6 +20,9 @@ interface SourceFormat<RowSchema extends z.ZodObject> {
 	id: string
 	datasetId: string
 	format: 'csv'
+	// Every category its places may have: if the source fails, they keep
+	// their last publication.
+	categories: readonly string[]
 	encoding: SourceEncoding
 	delimiter: string
 	decimalColumns: Partial<Record<keyof z.infer<RowSchema>, DecimalSeparator>>
@@ -41,6 +44,7 @@ interface SourceBase {
 	id: string
 	datasetId: string
 	format: 'csv'
+	categories: readonly string[]
 	encoding: SourceEncoding
 	delimiter: string
 	decimalColumns: Readonly<Record<string, DecimalSeparator>>

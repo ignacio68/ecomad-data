@@ -9,6 +9,7 @@ import { DownloadError } from './errors'
 import { runPipeline } from './pipeline'
 import { referenceCounts } from './reference'
 import { containers300276 } from './sources/containers300276'
+import { glass300232 } from './sources/glass300232'
 import { formatSummary } from './summary'
 import type { FetchedSource } from './types/pipeline'
 
@@ -231,6 +232,59 @@ describe('pipeline with the 300276 reference file', () => {
 		expect(formatSummary(result)).toContain(
 			'| packaging | ok | 14 | 20 | accepted | 0 | 0 | - |',
 		)
+	})
+
+	it('fails every category of a failed source, even with a reference', async () => {
+		const result = await runPipeline(
+			[containers300276],
+			fromBytes(fixture('broken-encoding.csv')),
+			tempDir(),
+			referenceOptions(),
+		)
+		expect(result.databases).toEqual([])
+		expect(
+			result.categories.map(({ category, error }) => [
+				category,
+				error?.split(';')[0],
+			]),
+		).toEqual(
+			['glass', 'organic', 'packaging', 'paper', 'rest'].map(category => [
+				category,
+				'Failed sources: 300276',
+			]),
+		)
+	})
+
+	it('gives each database its layer and the latest date of its sources', async () => {
+		const dates: Record<string, string | null> = {
+			'300276': '2026-10-16T10:22:45.000Z',
+			'300232': '2026-11-30T09:39:17.000Z',
+		}
+		const bytes: Record<string, Uint8Array> = {
+			'300276': fixture('reference.csv'),
+			'300232': readFileSync(join(FIXTURES, '..', '300232', 'reference.csv')),
+		}
+		const { databases } = await runPipeline(
+			[containers300276, glass300232],
+			async source => ({
+				...(await fromBytes(bytes[source.id])()),
+				sourceModifiedAt: dates[source.id],
+			}),
+			tempDir(),
+		)
+		expect(
+			databases.map(({ category, layer, sourceModifiedAt }) => [
+				category,
+				layer,
+				sourceModifiedAt,
+			]),
+		).toEqual([
+			['glass', 'recycling', '2026-11-30T09:39:17.000Z'],
+			['organic', 'recycling', '2026-10-16T10:22:45.000Z'],
+			['packaging', 'recycling', '2026-10-16T10:22:45.000Z'],
+			['paper', 'recycling', '2026-10-16T10:22:45.000Z'],
+			['rest', 'recycling', '2026-10-16T10:22:45.000Z'],
+		])
 	})
 
 	it('reports the HTTP status of a failed download', async () => {
