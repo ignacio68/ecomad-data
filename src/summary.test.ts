@@ -17,10 +17,12 @@ describe('formatSummary', () => {
 			databases: [
 				{
 					category: 'glass',
+					layer: 'recycling',
 					path: 'out/glass.db',
 					count: 2,
 					bytes: 4096,
 					sha256: 'f'.repeat(64),
+					sourceModifiedAt: null,
 				},
 			],
 			reports: [

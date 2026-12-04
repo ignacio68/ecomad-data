@@ -56,6 +56,7 @@ export const oil300196 = defineSource({
 	datasetId: '300196-0-contenedor-aceitevegetal-usado',
 	resourceId: '300196-0-contenedor-aceitevegetal-usado-csv',
 	format: 'csv',
+	categories: [CATEGORY],
 	encoding: 'windows-1252',
 	delimiter: ';',
 	decimalColumns: { LATITUD: ',', LONGITUD: ',' },

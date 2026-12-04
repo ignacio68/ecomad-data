@@ -7,7 +7,7 @@ import {
 	placeRowSchema,
 	placeToRow,
 } from '../contracts/validators/placeValidators'
-import type { CategoryDatabase } from './types/pipeline'
+import type { WrittenDatabase } from './types/pipeline'
 
 // One column per field of placeRowSchema, without indexes: the app copies
 // the rows into its own database.
@@ -67,8 +67,8 @@ const writeDatabase = (path: string, rows: PlaceRow[]) => {
 export const writeCategoryDatabases = async (
 	places: readonly Place[],
 	outDir: string,
-): Promise<CategoryDatabase[]> => {
-	const databases: CategoryDatabase[] = []
+): Promise<WrittenDatabase[]> => {
+	const databases: WrittenDatabase[] = []
 	const groups = [...groupByCategory(places)].sort(([a], [b]) =>
 		a < b ? -1 : 1,
 	)
@@ -78,6 +78,8 @@ export const writeCategoryDatabases = async (
 		const bytes = await Bun.file(path).bytes()
 		databases.push({
 			category,
+			// One layer per category: a category belongs to one layer.
+			layer: rows[0].layer,
 			path,
 			count: rows.length,
 			bytes: bytes.byteLength,

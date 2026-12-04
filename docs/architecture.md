@@ -428,11 +428,16 @@ lugar. Pasos de cada ejecución:
      manifiesto publicado y la aceptación, una entrada del workflow lanzado
      a mano.
 
+   - **Fuente fallida**, por categoría (desde la 1.5): cada fuente declara
+     sus categorías (`categories`); si falla, esas categorías fallan
+     ("Failed sources: …"), aunque tengan lugares de otras fuentes, para no
+     publicar una categoría a la que le falta una fuente (sin los 16 puntos
+     limpios fijos, por ejemplo).
+
    Una categoría que falla no genera su base; el resumen ("Quality by
    category") dice qué regla y con qué cifras, la ejecución termina con
-   salida distinta de 0 y las demás categorías se generan igual. Una base
-   de una ejecución anterior no se borra de `out/`: conservar la última
-   versión publicada es de la 1.5.
+   salida distinta de 0 y las demás categorías se generan igual. Al
+   publicar, conserva su entrada anterior (paso 6).
 6. **Publicar** con `actions/deploy-pages`, que sustituye el sitio entero:
    el manifiesto nuevo, los ficheros que referencia y los de manifiestos
    anteriores con menos de 7 días (se obtienen del sitio publicado), para

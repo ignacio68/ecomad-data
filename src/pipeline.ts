@@ -34,6 +34,20 @@ const errorStatus = (error: unknown) =>
 		? error.status
 		: null
 
+// ISO dates in UTC compare as text.
+const latestModifiedAt = (
+	byCategory: Map<string, string>,
+	places: readonly Place[],
+	modifiedAt: string,
+) => {
+	for (const { properties } of places) {
+		const latest = byCategory.get(properties.category)
+		if (latest === undefined || modifiedAt > latest) {
+			byCategory.set(properties.category, modifiedAt)
+		}
+	}
+}
+
 export const runPipeline = async (
 	sources: readonly Source[],
 	fetchSource: (source: Source) => Promise<FetchedSource>,
@@ -45,6 +59,8 @@ export const runPipeline = async (
 ): Promise<PipelineResult> => {
 	const reports: SourceReport[] = []
 	const places: Place[] = []
+	const failedSourcesByCategory = new Map<string, string[]>()
+	const modifiedAtByCategory = new Map<string, string>()
 	for (const source of sources) {
 		const report = emptyReport(source.id)
 		reports.push(report)
@@ -60,20 +76,35 @@ export const runPipeline = async (
 			)
 			report.result = result
 			places.push(...sourcePlaces)
+			if (fetched.sourceModifiedAt !== null) {
+				latestModifiedAt(
+					modifiedAtByCategory,
+					sourcePlaces,
+					fetched.sourceModifiedAt,
+				)
+			}
 		} catch (error) {
 			report.httpStatus ??= errorStatus(error)
 			report.error = error instanceof Error ? error.message : 'Unknown error'
+			for (const category of source.categories) {
+				const failed = failedSourcesByCategory.get(category)
+				if (failed) failed.push(source.id)
+				else failedSourcesByCategory.set(category, [source.id])
+			}
 		}
 	}
-	const checked = checkCategories(places, options)
-	const databases = await writeCategoryDatabases(
+	const checked = checkCategories(places, options, failedSourcesByCategory)
+	const written = await writeCategoryDatabases(
 		checked.flatMap(({ places, error }) => (error === null ? places : [])),
 		outDir,
 	)
 	return {
 		reports,
 		categories: checked.map(({ places: _, ...report }) => report),
-		databases,
+		databases: written.map(database => ({
+			...database,
+			sourceModifiedAt: modifiedAtByCategory.get(database.category) ?? null,
+		})),
 		failed:
 			reports.some(report => report.error !== null) ||
 			checked.some(category => category.error !== null),

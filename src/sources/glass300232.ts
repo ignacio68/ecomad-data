@@ -57,6 +57,7 @@ export const glass300232 = defineSource({
 	datasetId: '300232-0-contenedores-vidrio-publicidad',
 	resourceId: '300232-2-contenedores-vidrio-publicidad-csv',
 	format: 'csv',
+	categories: [CATEGORY],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: { LONGITUD: '.', LATITUD: '.' },

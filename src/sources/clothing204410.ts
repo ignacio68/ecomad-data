@@ -62,6 +62,7 @@ export const clothing204410 = defineSource({
 	datasetId: '204410-0-contenedores-ropa',
 	resourceId: '204410-0-contenedores-ropa-csv',
 	format: 'csv',
+	categories: [CATEGORY],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: { LATITUD: 'either', LONGITUD: 'either' },

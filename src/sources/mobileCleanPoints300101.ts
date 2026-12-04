@@ -86,6 +86,7 @@ export const mobileCleanPoints300101 = defineSource({
 	datasetId: '300101-0-puntos-limpios-moviles',
 	resourceId: '300101-0-puntos-limpios-moviles-csv',
 	format: 'csv',
+	categories: [CLEAN_POINT_CATEGORY],
 	encoding: 'utf-8',
 	delimiter: ';',
 	decimalColumns: { LATITUD: 'either', LONGITUD: 'either' },

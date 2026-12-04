@@ -153,6 +153,22 @@ describe('checkCategories', () => {
 		expect(glass.warnings).toEqual(['test:a, test:b, test:c: same coordinates'])
 	})
 
+	it('fails the categories of a failed source, with places or without', () => {
+		const result = checkCategories(
+			[...places(2), ...places(2, 'paper')],
+			NO_REFERENCE,
+			new Map([
+				['glass', ['300232']],
+				['clothing', ['204410']],
+			]),
+		)
+		expect(result.map(({ category, error }) => [category, error])).toEqual([
+			['clothing', 'Failed sources: 204410; No places'],
+			['glass', 'Failed sources: 300232'],
+			['paper', null],
+		])
+	})
+
 	describe('against a reference', () => {
 		it.each([
 			['no reference', [], 7, 'none', null],
