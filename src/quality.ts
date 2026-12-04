@@ -46,12 +46,17 @@ const positionKey = (place: Place) => {
 	return JSON.stringify([lng, lat, geometry])
 }
 
-// Same coordinates and address: one place is kept, the one with the
-// smallest id.
+// Same source, coordinates and address: one place is kept, the one with
+// the smallest id. Places of two sources are two services (a glass
+// container with advertising is not the standard one): both stay.
 const withoutExactDuplicates = (places: readonly Place[]) =>
 	[
 		...groupBy(places, place =>
-			JSON.stringify([positionKey(place), place.properties.address]),
+			JSON.stringify([
+				place.properties.source,
+				positionKey(place),
+				place.properties.address,
+			]),
 		).values(),
 	].map(group => firstBy(group, ({ id }) => [id]))
 

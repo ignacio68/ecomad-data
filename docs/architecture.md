@@ -400,11 +400,19 @@ lugar. Pasos de cada ejecución:
      (ignacio68/ecomad-data#5). No descarta ni falla.
    - **Ids repetidos**, por categoría: un id repetido es un fallo de mapeo y
      la categoría falla.
-   - **Duplicados exactos**, por categoría: lugares con la misma categoría,
-     coordenadas y dirección e id distinto quedan en uno, el de id menor
-     (orden por unidades de código). No es un error ni un descarte (puede
-     haber varios contenedores iguales en el mismo sitio): el resumen solo
-     da el recuento ("Exact duplicates").
+   - **Duplicados exactos**, por categoría: lugares de la misma fuente con
+     la misma categoría, coordenadas y dirección e id distinto quedan en
+     uno, el de id menor (orden por unidades de código). No es un error ni
+     un descarte (puede haber varios contenedores iguales en el mismo
+     sitio): el resumen solo da el recuento ("Exact duplicates"). Entre
+     fuentes de la misma categoría no se buscan (decidido en la 1.5): dos
+     fuentes son dos servicios (el vidrio con publicidad de 300232 no es el
+     contenedor de 300276; las pilas de un mupi y de una marquesina, o dos
+     tipos de punto limpio con horarios distintos, tampoco), así que se
+     quedan los dos y salen en "Category warnings" como coordenadas
+     repetidas. Comprobado el 2026-12-04 con los datos reales: los dos
+     duplicados exactos (vidrio y papel en CALLE ROCIO JURADO, 61) son de
+     300276 y no hay ninguno entre fuentes.
    - **Coordenadas repetidas**, por categoría: lugares distintos con las
      mismas coordenadas salen en "Category warnings". No descartan ni
      fallan.
