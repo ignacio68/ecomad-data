@@ -4,17 +4,15 @@ Quien trabaja lo actualiza al terminar cada paso. Solo la feature en curso;
 el backlog está en los issues de este repo (`gh issue list`) y la historia
 en `progress/history.md`.
 
-**Feature:** ninguna en curso. La 1.4 se cerró el 2026-12-03
-(`progress/history.md`). La siguiente es la 1.5 (publicación en GitHub
-Pages, ignacio68/ecomad-app#73).
+**Feature:** 1.5 (ignacio68/ecomad-app#73, publicación en GitHub Pages),
+en curso en la rama `feature/1.5-pages_publication`. Criterios acordados con
+Ignacio el 2026-12-04 en `feature_list.json`.
 
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-04
 
 ## Siguiente paso
 
-La 1.5: crear su entrada en `feature_list.json` con los criterios
-acordados con Ignacio y su rama `feature/1.5-<name>` desde `main`. Recoger
-los pendientes que la 1.4 deja para la 1.5 (`progress/history.md`).
+Implementación de la 1.5 con el subagente `implementer`.
 
 ## Última verificación
 

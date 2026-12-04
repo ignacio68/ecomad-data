@@ -58,6 +58,28 @@
 				"Cierre: revisión de seguridad con docs/security.md, skill pre-pr, ./init.sh en verde y veredicto del subagente reviewer en progress/review_1.4.md"
 			],
 			"status": "done"
+		},
+		{
+			"id": "1.5",
+			"name": "pages_publication",
+			"title": "Publicación en GitHub Pages",
+			"description": "Workflow programado que ejecuta el pipeline y publica en GitHub Pages el manifiesto y una base por categoría, conservando la versión anterior de lo que falla y los ficheros de los últimos 7 días (docs/architecture.md, \"Dónde se publican los ficheros (1.5)\" y \"Pasos del pipeline\", pasos 6 y 7). Issue ignacio68/ecomad-app#73. Criterios acordados con Ignacio el 2026-12-04.",
+			"depends_on": ["1.4"],
+			"outcomes": ["2", "3"],
+			"acceptance": [
+				"Workflow de publicación en .github/workflows/: schedule dos veces al día y workflow_dispatch con una entrada para aceptar caídas por categoría (--accept-drop); nunca en pull_request. Actions fijadas por SHA; permisos contents: read, pages: write, id-token: write, issues: write y actions: write (solo para reactivarse, criterio de los 60 días); sin secretos; dependencias con --ignore-scripts; concurrencia que impide dos ejecuciones a la vez. Publica desde el runner con actions/deploy-pages (las bases solo son deterministas en la misma plataforma)",
+				"Manifiesto: v1/manifest.json valida con parseManifest de contracts/. Una base por categoría en v1/<categoría>.<sha256>.db con layer, category, sha256, bytes, count y sourceModifiedAt (la fecha más reciente de las fuentes de la categoría), y generatedAt de la ejecución. La configuración remota sale de un fichero versionado en el repo y se valida con remoteConfigSchema; si no valida, no se publica nada",
+				"Contrato: wasteGuide pasa a opcional en manifestV1Schema, con tests. La tabla de residuos (300199) se publica con la 1.16 [Decisión de Ignacio, 2026-12-04: opcional en el contrato en lugar de añadir 300199 a la 1.5]. Fijar la copia de la app es de la 1.7 (rules.contracts_note)",
+				"Referencia: el workflow descarga el manifiesto publicado (solo HTTPS, timeout y tope de tamaño) y lo pasa al pipeline como --reference. Si no existe, es la primera publicación y sigue sin referencia; si existe y no valida, la ejecución falla sin publicar. Una categoría que falla la calidad conserva en el manifiesto su entrada anterior y su fichero publicado; una base de una ejecución anterior que quede en out/ nunca se publica (pendiente de la 1.3 y de la 1.4)",
+				"Conservación de 7 días: el sitio publicado incluye, además del manifiesto nuevo y sus ficheros, los ficheros de manifiestos anteriores con menos de 7 días, obtenidos del sitio publicado, para que una app que leyó un manifiesto anterior no reciba un 404. Cómo se sabe la antigüedad de cada fichero se decide en la implementación y se documenta. El sitio cabe en los límites de Pages (docs/architecture.md)",
+				"Fallos: si falla una fuente, la calidad de una categoría o la publicación, el job termina en error y abre o actualiza un único issue con la etiqueta datos, aunque haya publicado la configuración y las categorías correctas. El texto que viene de los CSV y de las cabeceras se escapa y lleva tope de longitud (pendiente de la 1.3)",
+				"Medición de Pages: tras la primera publicación real, comprobar Content-Encoding y Cache-Control del manifiesto y de una base, y sus tamaños reales, y documentarlo en docs/architecture.md. Las bases se publican como .db sin comprimir aunque Pages no las comprima [Decisión de Ignacio, 2026-12-04]",
+				"60 días sin actividad: el workflow de datos se reactiva por API en cada ejecución. La comprobación diaria de frescura (generatedAt con más de 36 h) vive fuera de este repo, en un repo privado al que no se aplica la regla; los docs de este repo lo dicen sin enlazarlo [Decisión de Ignacio, 2026-12-04]",
+				"Duplicados entre fuentes (pendiente de la 1.4): decidir y documentar si el duplicado exacto se busca también entre fuentes de la misma categoría (vidrio de 300276 y 300232), con tests",
+				"Pruebas: tests de construcción del manifiesto, referencia, conservación y texto del issue, con ficheros de referencia; un script monta el sitio en local sin publicar. La primera ejecución real se lanza a mano tras el merge, con Pages activado en Settings (Source: GitHub Actions) por Ignacio; si falla, se arregla en una rama fix/",
+				"Cierre: revisión de seguridad con docs/security.md, skill pre-pr, ./init.sh en verde y veredicto del subagente reviewer en progress/review_1.5.md"
+			],
+			"status": "in_progress"
 		}
 	]
 }
