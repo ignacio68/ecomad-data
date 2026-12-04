@@ -1,6 +1,7 @@
 import { ISSUE_BODY_MAX_LENGTH } from './constants/site'
 import { ELLIPSIS } from './constants/summary'
 import { escapeText } from './summary'
+import type { PipelineResult } from './types/pipeline'
 import type { SiteBuild } from './types/site'
 
 const bulletList = (title: string, items: string[]) =>
@@ -17,11 +18,9 @@ export const formatSiteSummary = ({
 	const published = new Map(manifest.datasets.map(d => [d.category, d]))
 	const rows = pipeline.categories.map(({ category }) => {
 		const dataset = published.get(category)
-		const version = !dataset
-			? 'not published'
-			: keptCategories.includes(category)
-				? 'previous'
-				: 'new'
+		let version = 'new'
+		if (!dataset) version = 'not published'
+		else if (keptCategories.includes(category)) version = 'previous'
 		return `| ${escapeText(category)} | ${version} | ${dataset?.count ?? '-'} | ${dataset?.bytes ?? '-'} | ${dataset ? escapeText(dataset.path) : '-'} |`
 	})
 	return [
@@ -57,24 +56,23 @@ const limitLength = (lines: string[]) => {
 export const formatIssue = (
 	build: SiteBuild | null,
 	error: string | null,
+	pipeline: PipelineResult | null = build?.pipeline ?? null,
 ): string => {
 	const status = build
 		? 'The site was built: the remote config and the categories that passed are published; a failed category keeps its previous version.'
 		: 'The site was not built: nothing is published and the previous publication stays.'
-	const sources = (build?.pipeline.reports ?? [])
-		.filter(report => report.error !== null)
-		.map(
-			({ sourceId, error }) =>
-				`- ${escapeText(sourceId)}: ${escapeText(error ?? '')}`,
-		)
-	const categories = (build?.pipeline.categories ?? [])
-		.filter(category => category.error !== null)
-		.map(({ category, error }) => {
+	const sources = (pipeline?.reports ?? []).flatMap(({ sourceId, error }) =>
+		error === null ? [] : [`- ${escapeText(sourceId)}: ${escapeText(error)}`],
+	)
+	const categories = (pipeline?.categories ?? []).flatMap(
+		({ category, error }) => {
+			if (error === null) return []
 			const kept = build?.keptCategories.includes(category)
 				? 'keeps its previous version'
 				: 'not published'
-			return `- ${escapeText(category)} (${kept}): ${escapeText(error ?? '')}`
-		})
+			return [`- ${escapeText(category)} (${kept}): ${escapeText(error)}`]
+		},
+	)
 	return limitLength([
 		status,
 		'',

@@ -5,15 +5,17 @@
 import { randomUUID } from 'node:crypto'
 import { appendFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { REMOTE_CONFIG_PATH } from './constants/site'
+import { SiteError } from './errors'
 import { parseLocalFiles, sourceFetcher } from './fetchSource'
 import { directoryReader, pagesReader } from './publishedSite'
 import { buildSite } from './site'
 import { formatIssue, formatSiteSummary } from './siteReport'
 import { SOURCES } from './sources/registry'
 import { escapeText, formatSummary } from './summary'
+import type { PipelineResult } from './types/pipeline'
 import type { SiteBuild } from './types/site'
 
 const { values } = parseArgs({
@@ -28,9 +30,16 @@ const { values } = parseArgs({
 	},
 })
 
+// The site folder is emptied before the files of the previous site are read.
+if (values.previous && resolve(values.previous) === resolve(values.site)) {
+	console.error('--previous and --site must be different folders')
+	process.exit(1)
+}
+
 const workDir = mkdtempSync(join(tmpdir(), 'ecomad-site-'))
 let build: SiteBuild | null = null
 let error: string | null = null
+let pipeline: PipelineResult | null = null
 try {
 	build = await buildSite({
 		siteDir: values.site,
@@ -46,13 +55,14 @@ try {
 	})
 } catch (caught) {
 	error = caught instanceof Error ? caught.message : 'Unknown error'
+	if (caught instanceof SiteError) pipeline = caught.pipeline
 } finally {
 	rmSync(workDir, { recursive: true, force: true })
 }
 
 const summary = build
 	? `${formatSummary(build.pipeline)}\n${formatSiteSummary(build)}`
-	: `## Publication\n\nNothing is published: ${escapeText(error ?? '')}\n`
+	: `${pipeline ? `${formatSummary(pipeline)}\n` : ''}## Publication\n\nNothing is published: ${escapeText(error ?? '')}\n`
 process.stdout.write(summary)
 if (values.summary) appendFileSync(values.summary, summary)
 
@@ -65,7 +75,7 @@ if (values['github-output']) {
 		[
 			`ready=${build !== null}`,
 			`issue<<${delimiter}`,
-			failed ? formatIssue(build, error) : '',
+			failed ? formatIssue(build, error, build?.pipeline ?? pipeline) : '',
 			delimiter,
 			'',
 		].join('\n'),

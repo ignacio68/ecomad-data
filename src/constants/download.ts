@@ -15,6 +15,7 @@ export const HTTP_OK_MIN = 200
 export const HTTP_OK_MAX = 299
 export const HTTP_REDIRECT_MIN = 300
 export const HTTP_REDIRECT_MAX = 399
+export const HTTP_NOT_FOUND = 404
 export const HTTP_TOO_MANY_REQUESTS = 429
 export const HTTP_SERVER_ERROR_MIN = 500
 

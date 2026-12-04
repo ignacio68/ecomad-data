@@ -8,12 +8,12 @@ import {
 	FILES_INDEX_MAX_BYTES,
 	FILES_INDEX_MAX_COUNT,
 	FILES_INDEX_PATH,
-	HTTP_NOT_FOUND,
 	MANIFEST_MAX_BYTES,
 	MANIFEST_PATH,
 	PAGES_BASE_URL,
 	PAGES_HOSTS,
 } from './constants/site'
+import { HTTP_NOT_FOUND } from './constants/download'
 import { download } from './download'
 import { DownloadError } from './errors'
 import { referenceManifest } from './reference'

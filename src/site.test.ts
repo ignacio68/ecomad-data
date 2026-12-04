@@ -14,6 +14,7 @@ import {
 	remoteConfigSchema,
 } from '../contracts/validators/manifestValidators'
 import { sha256Hex } from './download'
+import { SiteError } from './errors'
 import { directoryReader } from './publishedSite'
 import { buildSite } from './site'
 import { containers300276 } from './sources/containers300276'
@@ -54,7 +55,7 @@ const withoutPackaging = () =>
 const nothingPublished: ReadSiteFile = async () => null
 
 const build = (bytes: Uint8Array, options: Partial<SiteOptions> = {}) => {
-	const siteDir = join(tempDir(), 'site')
+	const siteDir = options.siteDir ?? join(tempDir(), 'site')
 	return buildSite({
 		siteDir,
 		workDir: tempDir(),
@@ -238,11 +239,14 @@ describe('buildSite', () => {
 		const first = await build(fixture('reference.csv'))
 		const packaging = pathOf(first.manifest, 'packaging') ?? ''
 		rmSync(join(first.siteDir, packaging))
-		await expect(
-			build(withoutPackaging(), {
-				readPublished: directoryReader(first.siteDir),
-			}),
-		).rejects.toThrow(`${packaging}: not published`)
+		const error = await build(withoutPackaging(), {
+			readPublished: directoryReader(first.siteDir),
+		}).catch((caught: unknown) => caught)
+		expect(error).toBeInstanceOf(SiteError)
+		expect(error).toMatchObject({ message: `${packaging}: not published` })
+		expect(
+			(error as SiteError).pipeline?.categories.map(({ category }) => category),
+		).toEqual(CATEGORIES)
 	})
 
 	it.each([
@@ -323,6 +327,15 @@ describe('buildSite', () => {
 				acceptDrop: ['glas'],
 			}),
 		).rejects.toThrow('--accept-drop glas: not in the reference')
+	})
+
+	it('never empties a folder that is not a site', async () => {
+		const siteDir = tempDir()
+		writeFileSync(join(siteDir, 'notes.txt'), 'keep')
+		await expect(build(fixture('reference.csv'), { siteDir })).rejects.toThrow(
+			'is not empty and is not a site folder',
+		)
+		expect(readFileSync(join(siteDir, 'notes.txt'), 'utf-8')).toBe('keep')
 	})
 
 	it('stops when the site is larger than the Pages limit', async () => {

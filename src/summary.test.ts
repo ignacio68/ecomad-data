@@ -8,6 +8,10 @@ describe('escapeText', () => {
 		)
 	})
 
+	it('escapes @ so an issue never mentions an account', () => {
+		expect(escapeText('@team')).toBe('&#64;team')
+	})
+
 	it('cuts a long text, such as a header error, at 300 characters', () => {
 		const header = `missing: ${'Columna'.repeat(100)}`
 		const escaped = escapeText(header)

@@ -111,6 +111,16 @@ describe('formatIssue', () => {
 		)
 	})
 
+	it('lists the failures of the pipeline when the site was not built', () => {
+		const body = formatIssue(
+			null,
+			'v1/glass.x.db: not published',
+			failedBuild().pipeline,
+		)
+		expect(body).toContain('The site was not built')
+		expect(body).toContain('- clothing (not published): Failed sources: 204410')
+	})
+
 	it('stays under the length GitHub takes for an issue', () => {
 		const build = failedBuild()
 		build.errors = Array.from({ length: 1000 }, () => 'x'.repeat(300))

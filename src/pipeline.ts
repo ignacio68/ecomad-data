@@ -35,7 +35,7 @@ const errorStatus = (error: unknown) =>
 		: null
 
 // ISO dates in UTC compare as text.
-const latestModifiedAt = (
+const recordModifiedAt = (
 	byCategory: Map<string, string>,
 	places: readonly Place[],
 	modifiedAt: string,
@@ -77,7 +77,7 @@ export const runPipeline = async (
 			report.result = result
 			places.push(...sourcePlaces)
 			if (fetched.sourceModifiedAt !== null) {
-				latestModifiedAt(
+				recordModifiedAt(
 					modifiedAtByCategory,
 					sourcePlaces,
 					fetched.sourceModifiedAt,

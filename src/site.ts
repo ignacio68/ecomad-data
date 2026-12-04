@@ -1,10 +1,13 @@
-import { mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import {
 	DATASET_MAX_BYTES,
 	DATASET_PATH_PATTERN,
 } from '../contracts/constants/manifest'
-import { remoteConfigSchema } from '../contracts/validators/manifestValidators'
+import {
+	type RemoteConfig,
+	remoteConfigSchema,
+} from '../contracts/validators/manifestValidators'
 import {
 	FILES_INDEX_PATH,
 	MANIFEST_PATH,
@@ -12,13 +15,16 @@ import {
 	SITE_VERSION_DIR,
 } from './constants/site'
 import { sha256Hex } from './download'
+import { SiteError } from './errors'
 import { buildManifest, datasetPath } from './manifest'
 import { runPipeline } from './pipeline'
 import { readPublishedSite } from './publishedSite'
 import { checkAcceptDrop, countsOf } from './reference'
 import { retainedFiles } from './retention'
+import type { PipelineResult } from './types/pipeline'
 import type {
 	PublishedFile,
+	PublishedSite,
 	ReadSiteFile,
 	SiteBuild,
 	SiteOptions,
@@ -42,36 +48,38 @@ const readPublishedFile = async (read: ReadSiteFile, path: string) => {
 	return bytes
 }
 
+// Only a folder that holds a site, or nothing, is emptied: a wrong --site
+// never deletes anything else.
+const clearSiteDir = (siteDir: string) => {
+	if (!existsSync(siteDir)) return
+	if (readdirSync(siteDir).some(entry => entry !== SITE_VERSION_DIR)) {
+		throw new Error(`${siteDir} is not empty and is not a site folder`)
+	}
+	rmSync(siteDir, { recursive: true })
+}
+
 const errorMessage = (error: unknown) =>
 	error instanceof Error ? error.message : 'Unknown error'
 
-// Builds in siteDir what GitHub Pages publishes: the new manifest, its
-// files and the files of earlier manifests kept for RETENTION_MS. Throws,
-// and nothing is published, if the config, the published manifest or a
-// file of the new manifest is wrong.
-export const buildSite = async ({
-	siteDir,
-	workDir,
-	generatedAt,
-	config: configInput,
-	readPublished,
-	sources,
-	fetchSource,
-	acceptDrop: acceptDropInput,
-	siteMaxBytes = SITE_MAX_BYTES,
-}: SiteOptions): Promise<SiteBuild> => {
-	const config = parseConfig(configInput)
-	const previous = await readPublishedSite(readPublished)
-	const referenceCounts = previous.manifest
-		? countsOf(previous.manifest)
-		: new Map<string, number>()
-	const acceptDrop = new Set(acceptDropInput)
-	checkAcceptDrop(acceptDrop, referenceCounts)
+interface AssembleInput {
+	siteDir: string
+	generatedAt: Date
+	config: RemoteConfig
+	readPublished: ReadSiteFile
+	previous: PublishedSite
+	pipeline: PipelineResult
+	siteMaxBytes: number
+}
 
-	const pipeline = await runPipeline(sources, fetchSource, workDir, {
-		referenceCounts,
-		acceptDrop,
-	})
+const assembleSite = async ({
+	siteDir,
+	generatedAt,
+	config,
+	readPublished,
+	previous,
+	pipeline,
+	siteMaxBytes,
+}: AssembleInput): Promise<SiteBuild> => {
 	const { manifest, keptCategories } = buildManifest({
 		generatedAt: generatedAt.toISOString(),
 		config,
@@ -88,7 +96,7 @@ export const buildSite = async ({
 		]),
 	)
 	const manifestPaths = new Set(manifest.datasets.map(({ path }) => path))
-	rmSync(siteDir, { recursive: true, force: true })
+	clearSiteDir(siteDir)
 	mkdirSync(join(siteDir, SITE_VERSION_DIR), { recursive: true })
 	const files: PublishedFile[] = []
 	const errors: string[] = []
@@ -128,5 +136,48 @@ export const buildSite = async ({
 		siteBytes,
 		errors,
 		failed: pipeline.failed || errors.length > 0,
+	}
+}
+
+// Builds in siteDir what GitHub Pages publishes: the new manifest, its
+// files and the files of earlier manifests kept for RETENTION_MS. Throws,
+// and nothing is published, if the config, the published manifest or a
+// file of the new manifest is wrong.
+export const buildSite = async ({
+	siteDir,
+	workDir,
+	generatedAt,
+	config: configInput,
+	readPublished,
+	sources,
+	fetchSource,
+	acceptDrop: acceptDropInput,
+	siteMaxBytes = SITE_MAX_BYTES,
+}: SiteOptions): Promise<SiteBuild> => {
+	const config = parseConfig(configInput)
+	const previous = await readPublishedSite(readPublished)
+	const referenceCounts = previous.manifest
+		? countsOf(previous.manifest)
+		: new Map<string, number>()
+	const acceptDrop = new Set(acceptDropInput)
+	checkAcceptDrop(acceptDrop, referenceCounts)
+
+	const pipeline = await runPipeline(sources, fetchSource, workDir, {
+		referenceCounts,
+		acceptDrop,
+	})
+	try {
+		return await assembleSite({
+			siteDir,
+			generatedAt,
+			config,
+			readPublished,
+			previous,
+			pipeline,
+			siteMaxBytes,
+		})
+	} catch (error) {
+		// The pipeline report still helps to see what went wrong.
+		throw new SiteError(errorMessage(error), pipeline)
 	}
 }

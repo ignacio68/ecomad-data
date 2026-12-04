@@ -20,7 +20,5 @@ export const RETENTION_MS = 7 * 24 * 60 * 60 * 1000
 // GitHub Pages: a published site may be no larger than 1 GB.
 export const SITE_MAX_BYTES = 1_000_000_000
 
-export const HTTP_NOT_FOUND = 404
-
 // GitHub refuses issue bodies over 65,536 characters.
 export const ISSUE_BODY_MAX_LENGTH = 60_000
